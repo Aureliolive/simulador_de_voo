@@ -28,7 +28,7 @@ function anaDraw(){
     dist(c,w,h,X);c.fillStyle='#565b5e';c.fillRect(X(0),Y(-20),Math.min(w-12,X(-RL))-X(0),Y(20)-Y(-20));marks(-m,m,4).forEach(q=>{line(c,[[L,Y(q)],[w-12,Y(q)]],GR,1);txt(c,Math.abs(q),L-6,Y(q),12,LB,'right',600)});line(c,[[L,Y(0)],[w-12,Y(0)]],MG,1.8,[7,5]);
     txt(c,'esquerda',L+6,18,13,LB,'left',600);txt(c,'direita',L+6,B-10,13,LB,'left',600);line(c,F.map(q=>[X(q[4]),Y(q[3])]),'#fff',2.4);if(inF)plano(c,X(a[4]),Y(a[3]),0,1.1)}
   const T0=A[0][0],T1=Math.max(A[A.length-1][0],T0+5);
-  for(const [id,k,co,min,ref] of [['c3',1,'#6fd3ff',20,app?65:0],['c4',2,GN,100,0]]){
+  for(const [id,k,co,min,ref] of [['c3',1,'#6fd3ff',20,app?AV.vapp:0],['c4',2,GN,100,0]]){
     const [c,w,h]=anaCv(id),X=t=>L+(t-T0)/(T1-T0)*(w-L-12),v=A.map(q=>q[k]),lo=Math.max(0,Math.min(...v)*.92),hi=Math.max(lo+min,...v)*1.06,B=h-Bm,Y=q=>B-(q-lo)/(hi-lo)*(B-12);
     marks(0,T1-T0,w>420?7:4).forEach(q=>{line(c,[[X(q+T0),8],[X(q+T0),B]],GR,1);txt(c,q,X(q+T0),h-Bm/2,12,LB,'center',600)});marks(lo,hi,4).forEach(q=>{line(c,[[L,Y(q)],[w-12,Y(q)]],GR,1);txt(c,q,L-6,Y(q),12,LB,'right',600)});
     if(ref&&ref>lo&&ref<hi)line(c,[[L,Y(ref)],[w-12,Y(ref)]],MG,1.6,[7,5]);const P=A.map(q=>[X(q[0]),Y(q[k])]);c.fillStyle=co+'28';c.beginPath();c.moveTo(P[0][0],B);P.forEach(p=>c.lineTo(...p));c.lineTo(P[P.length-1][0],B);c.fill();line(c,P,co,2.4);

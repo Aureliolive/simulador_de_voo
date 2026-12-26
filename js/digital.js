@@ -4,12 +4,12 @@ let dig=true,HI=[],hiT=0;const MG='#ff5fd2',GN='#5be08a',YL='#ffd23c',FT_='"Barl
 const nf=(v,d=0)=>(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
 const sgn=(v,d=0)=>(+v.toFixed(d)>0?'+':'')+nf(+v.toFixed(d),d);
 function nav(){ // desvios em relação à rampa de 3° e ao eixo
-  const [x,y,z]=S.p,h=y-EL-1.07,gsv=Math.hypot(S.v[0],S.v[2]),d=z+300,ok=mis!='dec'&&d>60&&Math.abs(x)<d*.7+80&&Math.cos(S.ps)>.3;
+  const [x,y,z]=S.p,h=y-EL-AV.h,gsv=Math.hypot(S.v[0],S.v[2]),d=z+300,ok=mis!='dec'&&d>60&&Math.abs(x)<d*.7+80&&Math.cos(S.ps)>.3;
   return{x,z,h,ok,lk:mis!='dec'&&z>-RL-200&&Math.abs(x)<(z+RL+300)*.6&&Math.cos(S.ps)>.3,ang:Math.atan2(h,Math.max(d,1))/D,dh:(h-d*Math.tan(3*D))*FT,fpa:gsv>8?Math.atan2(S.v[1],gsv)/D:0,trk:gsv>3?Math.atan2(S.v[0],-S.v[2]):S.ps,loc:Math.atan2(x,Math.max(z+RL+300,50))/D,gsv};
 }
 function sample(dt){
   const k=S.ias*KT;if(S.lk!=null)S.ax=(S.ax||0)+((k-S.lk)/Math.max(dt,.001)-(S.ax||0))*Math.min(1,dt*1.6);S.lk=k;
-  hiT+=dt;if(hiT>=.25){hiT=0;HI.push([S.t,k,(S.p[1]-EL-1.07)*FT,S.p[0],S.p[2],S.vs*FT*60,S.thr,S.flap,S.gnd]);if(HI.length>8000)HI.shift()}
+  hiT+=dt;if(hiT>=.25){hiT=0;HI.push([S.t,k,(S.p[1]-EL-AV.h)*FT,S.p[0],S.p[2],S.vs*FT*60,S.thr,S.flap,S.gnd]);if(HI.length>8000)HI.shift()}
 }
 const txt=(c,s,x,y,z,co='#fff',al='center',w=700)=>{c.font=`${w} ${z}px ${FT_}`;c.textAlign=al;c.textBaseline='middle';c.fillStyle=co;c.fillText(s,x,y)};
 const line=(c,p,co,w=1.5,ds=[])=>{c.strokeStyle=co;c.lineWidth=w;c.setLineDash(ds);c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke();c.setLineDash([])};
@@ -35,12 +35,12 @@ function pfd(c,w,h){
   // fitas
   const tape=(x,v,ppu,st,lab,side,lo)=>{c.fillStyle='#08110fc8';c.fillRect(x,0,tw,h);c.save();c.beginPath();c.rect(x,0,tw,h);c.clip();const e=side<0?x+tw:x,sp=h/ppu/2+st;for(let a=Math.ceil((v-sp)/st)*st;a<v+sp;a+=st){if(a<lo)continue;const y=cy-(a-v)*ppu,b=Math.round(a/st)%lab==0;line(c,[[e,y],[e+side*(b?8:5)*k,y]],'#fff',1.3);if(b)txt(c,a,e+side*11*k,y,fs*.92,'#dfeae7',side<0?'right':'left',600)}c.restore()};
   const pk=h/76,pf=h/460;tape(0,kt,pk,5,2,-1,0);tape(w-tw,ft,pf,20,5,1,-1e9);
-  const band=(a,b,co)=>{const y1=clamp(cy-(b-kt)*pk,0,h),y2=clamp(cy-(a-kt)*pk,0,h);c.fillStyle=co;c.fillRect(tw-3.5,y1,3.5,y2-y1)};const vs0=lerp(49,43,S.fl);if(!S.gnd)band(0,vs0,'#f0452a');band(vs0,120,'#3fc46b');band(120,140,YL);band(140,400,'#f0452a');
+  const band=(a,b,co)=>{const y1=clamp(cy-(b-kt)*pk,0,h),y2=clamp(cy-(a-kt)*pk,0,h);c.fillStyle=co;c.fillRect(tw-3.5,y1,3.5,y2-y1)};const vs0=lerp(AV.vs[0],AV.vs[1],S.fl);if(!S.gnd)band(0,vs0,'#f0452a');band(vs0,AV.vmo[0],'#3fc46b');band(AV.vmo[0],AV.vmo[1],YL);band(AV.vmo[1],600,'#f0452a');
   // tendência: onde estará dentro de 6 s
   const trend=(x,d)=>{if(Math.abs(d)<3)return;const y=cy-clamp(d,-h*.42,h*.42),s=Math.sign(y-cy);line(c,[[x,cy],[x,y]],MG,3);c.fillStyle=MG;c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);c.lineTo(x,y+s*7);c.fill()};
   // marcas: 65 kt na final e altitude da rampa neste ponto
   const bug=(x,y,s)=>{y=clamp(y,4,h-4);c.fillStyle=MG;c.beginPath();c.moveTo(x,y);c.lineTo(x+s*9*k,y-6*k);c.lineTo(x+s*9*k,y+6*k);c.fill()};
-  if(n.ok){bug(tw,cy-(65-kt)*pk,1);bug(w-tw,cy+n.dh*pf,-1)}
+  if(n.ok){bug(tw,cy-(AV.vapp-kt)*pk,1);bug(w-tw,cy+n.dh*pf,-1)}
   trend(tw+4*k,(S.ax||0)*6*pk);trend(w-tw-4*k,S.vs*FT*6*pf);
   const box=(x,bw,t,co)=>{const bh=fs*1.75;c.fillStyle='#000';c.fillRect(x,cy-bh/2,bw,bh);c.strokeStyle=co||'#fff';c.lineWidth=1.6;c.strokeRect(x+.8,cy-bh/2,bw-1.6,bh);txt(c,t,x+bw/2,cy+1,fs*1.4,co||'#fff')};
   box(0,tw-3,Math.round(kt),!S.gnd&&kt<vs0+4?'#ff7a60':0);box(w-tw+1,tw-1,Math.round(ft/5)*5||0);

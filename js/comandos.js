@@ -24,11 +24,12 @@ addEventListener('keydown',e=>{
   if(mode!='fly'){if(e.code=='KeyP'&&mode=='pause')pause(false);if(e.code=='Escape'&&!$('ana').hidden)anaClose();else if(e.code=='KeyR'&&(mode=='end'||mode=='pause')&&$('ana').hidden)fly();return}
   if(/^Arrow|Space|Tab/.test(e.code)&&e.code!='Tab')e.preventDefault();
   key[e.code]=true;if(e.repeat)return;
-  ({KeyF:()=>flap(1),KeyV:()=>flap(-1),KeyC:()=>nextCam(),KeyP:()=>pause(true),Escape:()=>pause(true),KeyR:()=>fly(),KeyM:()=>snd(),KeyI:()=>setDig(!dig),KeyZ:()=>act('rm'),KeyX:()=>{rng=Math.min(2,rng+1)}})[e.code]?.();
+  ({KeyF:()=>flap(1),KeyV:()=>flap(-1),KeyC:()=>nextCam(),KeyP:()=>pause(true),Escape:()=>pause(true),KeyR:()=>fly(),KeyM:()=>snd(),KeyI:()=>setDig(!dig),KeyG:()=>trem(),KeyZ:()=>act('rm'),KeyX:()=>{rng=Math.min(2,rng+1)}})[e.code]?.();
 });
 addEventListener('keyup',e=>{if(e.code=='Space'&&mode=='fly')e.preventDefault();key[e.code]=false});
 const drop=()=>{for(const k in key)key[k]=false;for(const k in held)held[k]=false;stick.on=false;look.on=false;PT.clear()};
 addEventListener('blur',()=>{drop();if(mode=='fly')pause(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode=='fly')pause(true)});
+const trem=()=>{if(AV.jato&&!S.gnd)S.trem=S.trem?0:1};
 const flap=d=>{S.flap=clamp(S.flap+d,0,3)};
 const cabCls=()=>{document.body.classList.toggle('cab',cam==1&&mode!='menu');dashN=0};
 const camName=()=>{cabCls();$('bcam').textContent=['Por fora','Cabine','Torre'][cam];$('bcam').setAttribute('aria-label','Mudar câmera. Atual: '+$('bcam').textContent)};
@@ -39,7 +40,7 @@ drag($('thr'),e=>{const b=$('thr').getBoundingClientRect();if(mode=='fly')S.thr=
 drag($('stk'),e=>{const b=$('stk').getBoundingClientRect(),R=b.width*.36;let x=(e.clientX-b.left-b.width/2)/R,y=(e.clientY-b.top-b.height/2)/R;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}const q=v=>Math.sign(v)*Math.abs(v)**1.35;stick.x=q(x);stick.y=q(y);stick.on=true},()=>{stick.on=false});
 $('thr').addEventListener('keydown',e=>{if(e.code=='ArrowUp'||e.code=='ArrowDown'){e.stopPropagation();e.preventDefault();if(mode=='fly')S.thr=clamp(S.thr+(e.code=='ArrowUp'?.05:-.05),0,1)}});
 /* Rato e toque na vista: na cabine opera o painel, por fora move o manche */
-const act=id=>({fu:()=>flap(-1),fd:()=>flap(1),rm:()=>{rng=Math.max(0,rng-1)},rp:()=>{rng=lay.btn.some(b=>b[0]=='rm')?Math.min(2,rng+1):(rng+1)%3},mfd:()=>{rng=(rng+1)%3},ins:()=>setDig(!dig),pfd:()=>setDig(!dig),cam:()=>nextCam(),snd:()=>snd(),pau:()=>pause(true)})[id]?.();
+const act=id=>({fu:()=>flap(-1),fd:()=>flap(1),rm:()=>{rng=Math.max(0,rng-1)},rp:()=>{rng=lay===LAY.wide&&!AV.jato?Math.min(2,rng+1):(rng+1)%3},gear:()=>trem(),mfd:()=>{rng=(rng+1)%3},ins:()=>setDig(!dig),pfd:()=>setDig(!dig),cam:()=>nextCam(),snd:()=>snd(),pau:()=>pause(true)})[id]?.();
 const PT=new Map(),gl=$('gl'),HOLD=['rl','rr','brk'];
 const lever=(q,e)=>{const h=dashAt(e);if(q.id=='thr'){const L=lay.thr,b=gl.getBoundingClientRect(),z=dashS*L[3]*.62;S.thr=clamp(q.t0-(e.clientY-q.y0)/z,0,1)}else if(h&&h.id=='flp'){const L=lay.flp;S.flap=clamp(Math.round((h.y-L[1]-48)/((L[3]-76)/3)),0,3)}dashN=0};
 gl.addEventListener('pointerdown',e=>{if(mode!='fly')return;e.preventDefault();try{gl.setPointerCapture(e.pointerId)}catch{}
@@ -56,10 +57,14 @@ $('start').onclick=()=>{cam=+val('vis');look.x=look.y=0;camName();setDig(val('in
 $('quit').onclick=$('tomenu').onclick=()=>{mode='menu';mis='dec';reset();gates.forEach(g=>g.visible=false)};
 const lab=()=>{$('su').textContent=inv()>0?'descer':'subir';$('sd').textContent=inv()>0?'subir':'descer'};$('inv').onchange=()=>{lab();save()};
 const val=n=>document.querySelector(`[name=${n}]:checked`).value;
-const save=()=>store.set('cfg',{mis:val('mis'),win:val('win'),as:$('assist').checked,inv:$('inv').checked,vis:val('vis'),ins:val('ins'),loc:val('loc')});
+const save=()=>store.set('cfg',{mis:val('mis'),win:val('win'),as:$('assist').checked,inv:$('inv').checked,vis:val('vis'),ins:val('ins'),loc:val('loc'),avi:val('avi'),hor:val('hor'),lev:$('lev').checked});
 const local=()=>{$('tit').textContent=LOC.titulo;$('sub').textContent=LOC.texto};
 // a troca de aeroporto demora um instante: mostra o aviso antes de montar o cenário
-document.querySelectorAll('[name=loc]').forEach(e=>e.onchange=()=>{const b=$('start');b.disabled=true;b.textContent='A montar o cenário…';setTimeout(()=>{abrirMundo(val('loc'));mis='dec';reset();gates.forEach(g=>g.visible=false);local();save();b.disabled=false;b.textContent='Voar'},60)});
+const refaz=()=>{mis='dec';reset();gates.forEach(g=>g.visible=false)};
+const fino=()=>{LEVE=$('lev').checked;PR=Math.min(devicePixelRatio||1,LEVE?1:1.75);R3.setPixelRatio(PR);draw.w=0};
+document.querySelectorAll('[name=avi]').forEach(e=>e.onchange=()=>{usarAviao(val('avi'));rotas();refaz();save()});
+document.querySelectorAll('[name=hor]').forEach(e=>e.onchange=()=>{mudarHora(val('hor'));save()});
+document.querySelectorAll('[name=loc],#lev').forEach(e=>e.onchange=()=>{const b=$('start');b.disabled=true;b.textContent='A montar o cenário…';setTimeout(()=>{fino();abrirMundo(val('loc'));refaz();local();save();b.disabled=false;b.textContent='Voar'},60)});
 function pause(on){mode=on?'pause':'fly';drop();ui()}
 function fly(){mis=val('mis');windK=+val('win');assist=$('assist').checked;save();drop();audio();mode='fly';msg=['',0];tt=1;reset();document.activeElement?.blur()}
 function ui(){

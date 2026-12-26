@@ -1,6 +1,6 @@
 # Simulador Pista 36
 
-Simulador de descolagem e pouso em 3D que roda no navegador, sem instalação. Um monomotor e dois aeroportos: Fortaleza (Pinto Martins, pista 13) e uma ilha imaginária.
+Simulador de descolagem e pouso em 3D que roda no navegador, sem instalação. Um monomotor a hélice ou um jato bimotor, em dois aeroportos: Fortaleza (Pinto Martins, pista 13) e uma ilha imaginária.
 
 ## Rodar
 
@@ -15,6 +15,8 @@ e entre em http://localhost:8000. É preciso internet para carregar o Three.js e
 ## O que tem
 
 - Fortaleza com pista, táxis, terminal, ruas, lagoas e litoral nas posições reais
+- Dia, pôr do sol e noite, com a pista e a cidade iluminadas
+- Dois aviões com física própria; o jato tem trem recolhível e inversão de empuxo ao travar
 - Três exercícios: descolagem, pouso e circuito completo, com vento calmo, lateral ou com rajadas
 - Cabine em 3D com todos os comandos no painel: manche, potência, flaps, leme, freio, câmera, som e pausa
 - Ecrã de voo com agulhas de ILS, indicador ILS clássico, DME e PAPI
@@ -30,6 +32,7 @@ e entre em http://localhost:8000. É preciso internet para carregar o Three.js e
 | A / D | Leme |
 | F / V | Baixar / recolher flaps |
 | Espaço | Freios |
+| G | Trem de pouso do jato |
 | Z / X | Alcance do radar |
 | I | Instrumentos digitais ou ponteiros |
 | Q / E | Olhar à esquerda / direita |
@@ -43,6 +46,8 @@ Com rato ou toque, arraste o manche e a potência no próprio painel e clique no
 |---|---|
 | `js/base.js` | Funções comuns e gravação de preferências |
 | `js/relevo.js` | Lista de aeroportos (`LOCAIS`) e forma da ilha |
+| `js/aeronaves.js` | Massa, velocidades e coeficientes de cada avião |
+| `js/luz.js` | Hora do dia, luzes da pista e da cidade |
 | `js/fisica.js` | Aerodinâmica, motor, trem de pouso e vento |
 | `js/exercicios.js` | Rotas, avaliação e acidentes |
 | `js/instrutor.js` | Mensagens de ajuda e alerta de terreno |
@@ -50,7 +55,7 @@ Com rato ou toque, arraste o manche e a potência no próprio painel e clique no
 | `js/fortaleza.js` | Cenário de Fortaleza |
 | `dados/fortaleza.js` | Mapa de Fortaleza já convertido para metros |
 | `ferramentas/gerar_fortaleza.py` | Como esse mapa foi gerado |
-| `js/aviao.js`, `js/cabine.js` | Modelos do avião e do interior |
+| `js/aviao.js`, `js/cabine.js` | Modelos dos aviões e do interior |
 | `js/painel.js` | Disposição do painel e comandos clicáveis |
 | `js/vista.js` | Câmeras e desenho de cada quadro |
 | `js/ponteiros.js`, `js/digital.js`, `js/navegacao.js` | Instrumentos, ILS e radar |
@@ -67,6 +72,8 @@ Os scripts são simples e partilham o mesmo âmbito, por isso a ordem em `index.
 pip install playwright && playwright install chromium
 python3 testes/pouso.py
 ```
+
+A opção "Gráficos leves" no menu reduz casas, árvores e resolução em aparelhos mais lentos.
 
 O voo é simplificado e não serve como treino de pilotagem.
 

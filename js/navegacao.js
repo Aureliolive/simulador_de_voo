@@ -11,7 +11,7 @@ function ilsDial(c,x,y,R){ // indicador clássico de agulhas cruzadas
 const nm=m=>m/1852;
 function ilsBox(c,w,h){
   const side=w>h*.8,R=side?Math.min(w/2-6,h*.33):w/2-4,n=nav(),fs=clamp(w/9.5,11,22);c.fillStyle='#0e1517';c.fillRect(0,0,w,h);ilsDial(c,w/2,R+4,R);
-  const d=n.z+300,pa=Math.atan2(S.p[1]-EL-1,Math.max(1,d))/D,y=R*2+12,H=h-y,on=mis!='dec'&&d>50;
+  const d=n.z+300,pa=Math.atan2(S.p[1]-EL-AV.h+.07,Math.max(1,d))/D,y=R*2+12,H=h-y,on=mis!='dec'&&d>50;
   const dm=on?nf(nm(Math.hypot(n.x,d)),1)+' NM':'—';
   const lamps=(cx,cy,r)=>[3.5,3.17,2.83,2.5].forEach((l,i)=>{c.fillStyle=!on?'#2a3336':pa>l?'#fff':'#f0301c';c.beginPath();c.arc(cx+(i-1.5)*r*2.7,cy,r,0,7);c.fill()});
   if(side){txt(c,'DME',w*.25,y+H*.25,fs*.9,'#a9c9c3','center',600);txt(c,dm,w*.25,y+H*.68,fs*1.25);txt(c,'PAPI',w*.74,y+H*.25,fs*.9,'#a9c9c3','center',600);lamps(w*.74,y+H*.68,Math.min(w*.03,H*.2))}
@@ -25,7 +25,7 @@ function topoMake(){ // relevo visto pelo radar
   topo.im=(LOC.k=='for'?radarFor():canvas(n,n,c=>{const im=c.createImageData(n,n);for(let k=0;k<n*n;k++){const y=H[k],q=clamp(y/450,0,1);im.data.set([...(y<=0?[8,26,44]:[22+q*85,74-q*8,42+q*14]),255],k*4)}c.putImageData(im,0,0)})).image;
   topo.hz=document.createElement('canvas');topo.hz.width=topo.hz.height=n;topo.t=-9;
 }
-function hazard(){const n=topo.n,c=topo.hz.getContext('2d'),im=c.createImageData(n,n),a=S.p[1];for(let k=0;k<n*n;k++){const y=topo.H[k];if(y<EL+14)continue;if(y>a-30)im.data.set([232,54,30,235],k*4);else if(y>a-120)im.data.set([222,170,40,190],k*4)}c.putImageData(im,0,0);topo.t=S.t}
+function hazard(){const n=topo.n,c=topo.hz.getContext('2d'),im=c.createImageData(n,n),a=S.p[1];for(let k=0;k<n*n;k++){const y=topo.H[k];if(y<EL+14)continue;if(y>a-30)im.data.set([232,54,30,235],k*4);else if(y>a-(LOC.altos?55:120))im.data.set([222,170,40,190],k*4)}c.putImageData(im,0,0);topo.t=S.t}
 function radar(c,w,h){
   if(!topo.im)topoMake();if(Math.abs(S.t-topo.t)>.8)hazard();
   const fs=clamp(Math.min(w/18,h/14),10.5,20),cx=w/2,cy=h*.68,R=h*.56,rg=RNG[rng]*1852,k=R/rg,n=nav(),P=(x,z)=>[(x-S.p[0])*k,(z-S.p[2])*k];

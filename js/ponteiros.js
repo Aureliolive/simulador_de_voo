@@ -10,20 +10,20 @@ function faces(){
     const fs=Math.max(9,r*.21);c.font=`600 ${fs}px "Barlow Semi Condensed",sans-serif`;c.textAlign='center';c.textBaseline='middle';
     const tick=(a,l,t)=>{c.strokeStyle=c.fillStyle='#fff';c.lineWidth=1.5;const s=Math.sin(a),q=-Math.cos(a);c.beginPath();c.moveTo(s*(r-5),q*(r-5));c.lineTo(s*(r-5-l),q*(r-5-l));c.stroke();if(t!=null)c.fillText(t,s*(r-7-l-fs*.6),q*(r-7-l-fs*.6))};
     const arc=(a,b,co,d)=>{c.strokeStyle=co;c.lineWidth=3;c.beginPath();c.arc(0,0,r-d,a-Math.PI/2,b-Math.PI/2);c.stroke()};
-    if(g.k=='ias'){arc(A.ias(43),A.ias(85),'#fff',9);arc(A.ias(49),A.ias(120),'#3fc46b',5);arc(A.ias(120),A.ias(140),'#f4c534',5);for(let v=0;v<=140;v+=20)tick(A.ias(v),6,v%40?null:v)}
+    if(g.k=='ias'){const j=AV.jato,st=j?50:20;arc(A.ias(AV.vs[1]),A.ias(j?180:85),'#fff',9);arc(A.ias(AV.vs[0]),A.ias(AV.vmo[0]),'#3fc46b',5);arc(A.ias(AV.vmo[0]),A.ias(AV.vmo[1]),'#f4c534',5);for(let v=0;v<=AV.asi;v+=st)tick(A.ias(v),6,v%(st*2)?null:v)}
     if(g.k=='alt')for(let i=0;i<10;i++)tick(i*.2*Math.PI,6,i%2?null:i);
     if(g.k=='vsi')for(const v of [-2000,-1000,-500,0,500,1000,2000])tick(A.vsi(v),6,v<0||v%1000?null:v/1000);
     c.restore();
   }
 }
-const A={ias:v=>(-150+clamp(v,0,145)*2.07)*D,vsi:v=>-Math.PI/2+clamp(v,-2100,2100)/2000*150*D};
+const A={ias:v=>(-150+clamp(v/AV.asi*140,0,145)*2.07)*D,vsi:v=>-Math.PI/2+clamp(v,-2100,2100)/2000*150*D};
 function panel(){
   if(mode=='menu'||dig||cam!=1)return;if(!face)faces();const c=gx,d=GL.dpr;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,gc.width,gc.height);c.drawImage(face,0,0);c.scale(d,d);
   for(const g of GL){
     const r=g.r,fs=Math.max(13,r*.3);c.save();c.translate(g.x,g.y);c.textAlign='center';c.textBaseline='middle';
     const needle=a=>{c.save();c.rotate(a);c.fillStyle='#fff';c.beginPath();c.moveTo(-2.4,r*.12);c.lineTo(-1,-r+9);c.lineTo(1,-r+9);c.lineTo(2.4,r*.12);c.fill();c.restore();c.fillStyle='#c9d6d2';c.beginPath();c.arc(0,0,r*.09,0,7);c.fill()};
     const read=(t,s)=>{c.fillStyle='#fff';c.font=`700 ${fs}px "Barlow Semi Condensed",sans-serif`;c.fillText(t,0,r*.42);c.font=`600 ${Math.max(9.5,r*.18)}px "Barlow Semi Condensed",sans-serif`;c.fillStyle='#a9c9c3';c.fillText(s,0,r*.7)};
-    const k=S.ias*KT,h=(S.p[1]-EL-1.07)*FT;
+    const k=S.ias*KT,h=(S.p[1]-EL-AV.h)*FT;
     if(g.k=='ias'){read(Math.round(k),'kt');needle(A.ias(k))}
     if(g.k=='alt'){read(Math.max(0,Math.round(h/5)*5),'ft');needle(h/1000*2*Math.PI)}
     if(g.k=='vsi'){const v=S.vs*FT*60;read(Math.round(v/50)*50||0,'ft/min');needle(A.vsi(v))}
