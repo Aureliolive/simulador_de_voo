@@ -33,7 +33,7 @@ e entre em http://localhost:8000. É preciso internet para carregar o Three.js e
 | F / V | Baixar / recolher flaps |
 | Espaço | Freios |
 | G | Trem de pouso do jato |
-| B | Ver de perto o painel do jato |
+| B | Ver o painel de perto |
 | Z / X | Alcance do radar |
 | I | Instrumentos digitais ou ponteiros |
 | Q / E | Olhar à esquerda / direita |
@@ -56,7 +56,8 @@ Com rato ou toque, arraste o manche e a potência no próprio painel e clique no
 | `js/fortaleza.js` | Cenário de Fortaleza |
 | `dados/fortaleza.js` | Mapa de Fortaleza já convertido para metros |
 | `ferramentas/gerar_fortaleza.py` | Como esse mapa foi gerado |
-| `js/aviao.js`, `js/cabine.js` | Modelos dos aviões e cabine do avião a hélice |
+| `js/aviao.js`, `js/cabine.js` | Modelos dos aviões e cabine compacta para telemóvel |
+| `js/cabine-helice.js` | Cabine do avião a hélice: mostradores redondos, ecrã central e manches |
 | `js/cabine-jato.js` | Cabine do jato: seis ecrãs, faixa de comandos, motores e painel superior |
 | `js/painel.js` | Disposição do painel e comandos clicáveis |
 | `js/vista.js` | Câmeras e desenho de cada quadro |

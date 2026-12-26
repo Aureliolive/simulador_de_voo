@@ -8,7 +8,7 @@ function buildCabin(L,mesh,box,Sd){
   const rod=(a,b,w,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),o=add(new T.CylinderGeometry(w,w,d.length(),10),m,0,0,0);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o};
   // painel de instrumentos com mostradores vivos
   dashC=document.createElement('canvas');dashC.width=1620;dashC.height=660;dashT=new T.CanvasTexture(dashC);dashT.encoding=T.sRGBEncoding;dashT.anisotropy=4;
-  add(box(1.12,1.3,.1),tq,0,-.23,-.66);parts.dash=add(new T.PlaneGeometry(1.08,.44),new T.MeshStandardMaterial({map:dashT,roughness:.6,emissive:0xffffff,emissiveMap:dashT,color:0x222222,emissiveIntensity:.95,envMap:parts.env,envMapIntensity:.3}),0,.195,-.605);
+  add(box(1.12,1.3,.1),tq,0,-.23,-.66);parts.dash=add(new T.PlaneGeometry(1.08,.44),new T.MeshStandardMaterial({map:dashT,alphaTest:.5,roughness:.6,emissive:0xffffff,emissiveMap:dashT,color:0x222222,emissiveIntensity:.95,envMap:parts.env,envMapIntensity:.3}),0,.195,-.605);
   add(box(1.12,.028,.2),dk,0,.452,-.64);const lip=add(new T.CylinderGeometry(.018,.018,1.12,10),dk,0,.449,-.54);lip.rotation.z=Math.PI/2;
   const so=parts.cabL=[],lv=o=>{so.push(o);return o};
   // portas, piso, teto, montantes
@@ -42,5 +42,5 @@ function buildCabin(L,mesh,box,Sd){
   cabSc.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
   // a cabine pequena vira um grupo; o painel com mostradores é partilhado com a do jato
   const P=parts.cabPeq=new T.Group(),fora=[parts.dash,parts.lev,cabL_,cabSun,cabSun.target];for(const o of [...cabSc.children])if(!fora.includes(o))P.add(o);cabSc.add(P);
-  parts.levP=parts.lev;parts.ykP=parts.yk;buildCabineJato(L,box,Sd);parts.levJ.visible=parts.cabGrande.visible=false;
+  parts.levP=parts.lev;parts.ykP=parts.yk;buildCabineJato(L,box,Sd);buildCabineHelice(L,box,Sd);parts.cabHel.visible=false;parts.levJ.visible=parts.cabGrande.visible=false;
 }
