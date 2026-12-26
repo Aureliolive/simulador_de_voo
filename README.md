@@ -1,6 +1,6 @@
 # Simulador Pista 36
 
-Simulador de descolagem e pouso em 3D que roda no navegador, sem instalação. Um monomotor, uma ilha e uma pista de 1500 m.
+Simulador de descolagem e pouso em 3D que roda no navegador, sem instalação. Um monomotor e dois aeroportos: Fortaleza (Pinto Martins, pista 13) e uma ilha imaginária.
 
 ## Rodar
 
@@ -14,6 +14,7 @@ e entre em http://localhost:8000. É preciso internet para carregar o Three.js e
 
 ## O que tem
 
+- Fortaleza com pista, táxis, terminal, ruas, lagoas e litoral nas posições reais
 - Três exercícios: descolagem, pouso e circuito completo, com vento calmo, lateral ou com rajadas
 - Cabine em 3D com todos os comandos no painel: manche, potência, flaps, leme, freio, câmera, som e pausa
 - Ecrã de voo com agulhas de ILS, indicador ILS clássico, DME e PAPI
@@ -41,11 +42,14 @@ Com rato ou toque, arraste o manche e a potência no próprio painel e clique no
 | Ficheiro | Conteúdo |
 |---|---|
 | `js/base.js` | Funções comuns e gravação de preferências |
-| `js/relevo.js` | Forma da ilha e posição da pista |
+| `js/relevo.js` | Lista de aeroportos (`LOCAIS`) e forma da ilha |
 | `js/fisica.js` | Aerodinâmica, motor, trem de pouso e vento |
 | `js/exercicios.js` | Rotas, avaliação e acidentes |
 | `js/instrutor.js` | Mensagens de ajuda e alerta de terreno |
-| `js/cena.js` | Céu, mar, terreno, pista, árvores e nuvens |
+| `js/cena.js` | Céu, mar, nuvens, pista e cenário da ilha |
+| `js/fortaleza.js` | Cenário de Fortaleza |
+| `dados/fortaleza.js` | Mapa de Fortaleza já convertido para metros |
+| `ferramentas/gerar_fortaleza.py` | Como esse mapa foi gerado |
 | `js/aviao.js`, `js/cabine.js` | Modelos do avião e do interior |
 | `js/painel.js` | Disposição do painel e comandos clicáveis |
 | `js/vista.js` | Câmeras e desenho de cada quadro |
@@ -57,7 +61,7 @@ Os scripts são simples e partilham o mesmo âmbito, por isso a ordem em `index.
 
 ## Teste
 
-`testes/pouso.py` faz um pouso com piloto automático e confirma que o avião para na pista:
+`testes/pouso.py` faz um pouso com piloto automático e confirma que o avião para na pista. Use `python3 testes/pouso.py ilha` para testar a ilha:
 
 ```
 pip install playwright && playwright install chromium
@@ -65,3 +69,15 @@ python3 testes/pouso.py
 ```
 
 O voo é simplificado e não serve como treino de pilotagem.
+
+## Dados de Fortaleza
+
+Ruas, água, matas, pátios e terminal vêm do OpenStreetMap, © colaboradores do OpenStreetMap, sob a licença [ODbL 1.0](https://www.openstreetmap.org/copyright). O ficheiro `dados/fortaleza.js` é uma base derivada e segue a mesma licença: mantenha a atribuição se o reutilizar. As coordenadas da pista vêm do [OurAirports](https://ourairports.com/data/), em domínio público.
+
+O relevo é aproximado, sem levantamento. Casas, prédios, árvores e aviões estacionados são gerados ao longo das ruas reais e não representam construções existentes.
+
+## Acrescentar um aeroporto
+
+1. Junte uma entrada a `LOCAIS` em `js/relevo.js` com elevação, medidas da pista e rumo magnético.
+2. Escreva uma função que monta o cenário, como `mundoFortaleza`, e chame-a em `abrirMundo` (`js/cena.js`).
+3. Acrescente a opção "Aeroporto" em `index.html`.

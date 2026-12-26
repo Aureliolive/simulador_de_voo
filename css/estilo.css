@@ -71,3 +71,5 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:4px 0 0}dt{fo
 #figmap{grid-column:1/-1}#figmap canvas{height:340px}
 #sc2{position:sticky;top:-16px;background:#0f2625;padding:6px 0 10px;z-index:1}
 #scrub{width:100%;height:44px;margin:0;accent-color:#ffd23c}#anr{font-size:17px;min-height:24px;white-space:pre-wrap}
+.cred{font-size:13px;margin:12px 0 0!important}.cred a{color:inherit}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px}#menu fieldset{margin-bottom:10px}#menu .card{padding:16px 20px}

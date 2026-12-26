@@ -1,12 +1,14 @@
-"""Pouso com piloto automático num navegador sem janela."""
+"""Pouso com piloto automático num navegador sem janela. Uso: pouso.py [ilha]"""
 import pathlib
 import sys
 
 from playwright.sync_api import sync_playwright
 
 PAGINA = (pathlib.Path(__file__).resolve().parent.parent / "index.html").as_uri()
+LOCAL = 'ilha' if 'ilha' in sys.argv else 'for'
 PILOTO = """() => {
   const lim = (v, a) => Math.max(-a, Math.min(a, v));
+  if (LOC.k !== 'LOCAL') { document.querySelector('[name=loc][value=LOCAL]').checked = true; abrirMundo('LOCAL'); }
   document.querySelector('[value=pou]').checked = true;
   document.querySelector('[name=win][value="0"]').checked = true;
   document.getElementById('start').click();
@@ -16,7 +18,7 @@ PILOTO = """() => {
     if (S.gnd) { S.thr = 0; stick.y = 0; key.Space = kt < 45; stick.x = lim(-p[0] * .03 - S.ps * 3 - S.R, 1); }
     else {
       stick.x = lim((lim(-p[0] * .006, .5) - rumo) * 2.5, .8);
-      let vs = -1.8 + lim((5 + (p[2] + 300) * .0524 - p[1]) * .25, 2);
+      let vs = -1.8 + lim((EL + 1 + (p[2] + 300) * .0524 - p[1]) * .25, 2);
       S.flap = 3; S.thr = lim(Math.max(0, .42 + (66 - kt) * .05), 1);
       if (h < 7 && p[2] < 150) { vs = -Math.max(.5, h * .28); S.thr = 0; }
       stick.y = lim((vs - S.v[1]) * .18 - S.Q, .9);
@@ -33,10 +35,11 @@ with sync_playwright() as p:
     pag.on("pageerror", lambda e: erros.append(str(e)))
     # o ciclo de desenho fica parado: o teste avança o tempo à mão
     pag.add_init_script("window.requestAnimationFrame = () => 1")
-    if len(sys.argv) > 1:  # cópia local do three.min.js, para testar sem internet
-        pag.route("**/three.min.js", lambda r: r.fulfill(path=sys.argv[1], content_type="text/javascript"))
+    three = [a for a in sys.argv[1:] if a.endswith('.js')]
+    if three:  # cópia local do three.min.js, para testar sem internet
+        pag.route("**/three.min.js", lambda r: r.fulfill(path=three[0], content_type="text/javascript"))
     pag.goto(PAGINA)
-    r = pag.evaluate(PILOTO)
+    r = pag.evaluate(PILOTO.replace('LOCAL', LOCAL))
     nav.close()
 
 ok = r["mode"] == "end" and r["pista"] and r["toque"] and r["toque"]["vs"] < 400 and not erros

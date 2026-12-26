@@ -56,11 +56,14 @@ $('start').onclick=()=>{cam=+val('vis');look.x=look.y=0;camName();setDig(val('in
 $('quit').onclick=$('tomenu').onclick=()=>{mode='menu';mis='dec';reset();gates.forEach(g=>g.visible=false)};
 const lab=()=>{$('su').textContent=inv()>0?'descer':'subir';$('sd').textContent=inv()>0?'subir':'descer'};$('inv').onchange=()=>{lab();save()};
 const val=n=>document.querySelector(`[name=${n}]:checked`).value;
-const save=()=>store.set('cfg',{mis:val('mis'),win:val('win'),as:$('assist').checked,inv:$('inv').checked,vis:val('vis'),ins:val('ins')});
+const save=()=>store.set('cfg',{mis:val('mis'),win:val('win'),as:$('assist').checked,inv:$('inv').checked,vis:val('vis'),ins:val('ins'),loc:val('loc')});
+const local=()=>{$('tit').textContent=LOC.titulo;$('sub').textContent=LOC.texto};
+// a troca de aeroporto demora um instante: mostra o aviso antes de montar o cenário
+document.querySelectorAll('[name=loc]').forEach(e=>e.onchange=()=>{const b=$('start');b.disabled=true;b.textContent='A montar o cenário…';setTimeout(()=>{abrirMundo(val('loc'));mis='dec';reset();gates.forEach(g=>g.visible=false);local();save();b.disabled=false;b.textContent='Voar'},60)});
 function pause(on){mode=on?'pause':'fly';drop();ui()}
 function fly(){mis=val('mis');windK=+val('win');assist=$('assist').checked;save();drop();audio();mode='fly';msg=['',0];tt=1;reset();document.activeElement?.blur()}
 function ui(){
   document.body.classList.toggle('idle',mode=='menu');document.body.classList.toggle('fly',mode=='fly');cabCls();
   $('menu').hidden=mode!='menu';$('end').hidden=mode!='end';$('ana').hidden=true;$('hud').hidden=mode!='fly';$('pause').hidden=mode!='pause';$('bar').hidden=$('tip').hidden=mode!='fly';
-  $('wind').hidden=mode!='fly';$('wind').textContent=['Vento calmo','Vento 053° a 8 kt','Vento 053° a 15 kt, rajadas'][windK];
+  $('wind').hidden=mode!='fly';$('wind').textContent=['Vento calmo','a 8 kt','a 15 kt, rajadas'].map((t,i)=>i?`Vento ${String((53+RUMO)%360).padStart(3,'0')}° ${t}`:t)[windK];
 }

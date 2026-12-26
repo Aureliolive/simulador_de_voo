@@ -1,8 +1,12 @@
 'use strict';
 /* ---------- Exercícios ---------- */
 const slope=z=>EL+1+(z+300)*Math.tan(3*D);
-const finals=[2500,1800,1150,600].map(z=>[0,slope(z),z]);
-const GATES={dec:[[0,45,-1500],[0,120,-2300]],pou:finals,cir:[[0,110,-2200],[-650,185,-2850],[-1300,220,-2200],[-1300,230,-900],[-1300,230,400],[-1150,200,1500],[-550,160,2150],...finals.slice(1)]};
+let GATES={};
+function setLocal(k){ // troca de aeroporto: medidas, obstáculos e rotas
+  LOC=LOCAIS[k]||LOCAIS.for;({EL,RL,RW,RUMO}=LOC);BOX=LOC.box;const e=EL-4,finals=[2500,1800,1150,600].map(z=>[0,slope(z),z]),up=l=>l.map(([x,y,z])=>[x,y+e,z]);
+  GATES={dec:up([[0,45,-1500],[0,120,-2300]]),pou:finals,cir:[...up([[0,110,-2200],[-650,185,-2850],[-1300,220,-2200],[-1300,230,-900],[-1300,230,400],[-1150,200,1500],[-550,160,2150]]),...finals.slice(1)]};
+  topo.im=null;
+}
 let mode='menu',mis='dec',gi=0,cam=0;
 function reset(){
   Object.assign(S,{p:[0,EL+1.07,-40],v:[0,0,0],th:0,ph:0,ps:0,P:0,Q:0,R:0,thr:0,rpm:0,flap:mis=='pou'?2:1,a0:3*D,tt:0,gnd:true,stall:false,t:0,vs:0,al:0,be:0});
@@ -37,6 +41,7 @@ function checks(dt){
   if(S.gnd&&Math.abs(S.ph)>28*D)return crash('A asa tocou no chão.');
   if(S.gnd&&gy>EL+9)return crash('O avião bateu na encosta.');
   for(const b of BOX)if(Math.abs(x-b[0])<b[2]/2+4&&Math.abs(z-b[1])<b[3]/2+4&&y<EL+b[4]+1)return crash('Colisão com um edifício do aeródromo.');
+  if(LOC.altos&&y<EL+95)for(const b of LOC.altos)if(Math.abs(x-b[0])<b[3]+3&&Math.abs(z-b[1])<b[3]+3&&y<b[2]+1)return crash('O avião bateu num prédio.');
   const G=GATES[mis];
   if(gi<G.length){const d=(q)=>Math.hypot(x-q[0],y-q[1],z-q[2]);
     const a=d(G[gi]),b=gi+1<G.length?d(G[gi+1]):1e9;if(a<(mis=='pou'?60:95)||b<a||(mis!='cir'&&(mis=='dec'?z<G[gi][2]:z<G[gi][2]))){gi++;paintGates()}}
@@ -63,7 +68,7 @@ function finish(){
 function crash(why){S.v=[0,0,0];S.P=S.Q=S.R=0;S.thr=0;thud();show('Acidente',null,why,[])}
 function show(t,p,m,rows){
   mode='end';$('et').textContent=t;$('em').textContent=m;$('score').hidden=p==null;
-  if(p!=null){p=clamp(p,0,100);const b=store.get('best',{}),old=b[mis];if(old==null||p>old){b[mis]=p;store.set('best',b)}
+  if(p!=null){p=clamp(p,0,100);const b=store.get('best',{}),bk=(LOC.k=='for'?'F':'')+mis,old=b[bk];if(old==null||p>old){b[bk]=p;store.set('best',b)}
     $('score').innerHTML=`${p}<small> / 100${old!=null?`, recorde ${Math.max(old,p)}`:''}</small>`}
   $('anab').hidden=HI.length<8;$('rows').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   setTimeout(()=>{if(mode=='end'){ui();$('again').focus()}},900);

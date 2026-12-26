@@ -36,5 +36,5 @@ function anaDraw(){
   if(mis=='cir'){const [c,w,h]=anaCv('c5');if(!topo.im)topoMake();const xs=A.map(q=>q[3]).concat(0),zz=A.map(q=>q[4]).concat(0,-RL),x0=Math.min(...xs),x1=Math.max(...xs),za=Math.min(...zz),zb=Math.max(...zz);
     // percurso visto de cima, com o norte para a esquerda para caber na largura
     const k=Math.min((w-50)/(zb-za),(h-40)/(x1-x0)),X=z=>w/2+(z-(za+zb)/2)*k,Y=x=>h/2-(x-(x0+x1)/2)*k;c.save();c.setTransform(c.getTransform().multiply(new DOMMatrix([0,-k,k,0,X(0),Y(0)])));c.drawImage(topo.im,topo.x,topo.z,topo.w,topo.w);c.restore();
-    line(c,[[X(0),Y(0)],[X(-RL),Y(0)]],'#fff',Math.max(4,40*k));line(c,GATES.cir.map(q=>[X(q[2]),Y(q[0])]),'#6fd3ff',1.5,[3,5]);line(c,A.map(q=>[X(q[4]),Y(q[3])]),YL,2.4);c.fillStyle='#fff';c.beginPath();c.arc(X(a[4]),Y(a[3]),6,0,7);c.fill();txt(c,'◀ norte',12,16,13,'#fff','left',600)}
+    line(c,[[X(0),Y(0)],[X(-RL),Y(0)]],'#fff',Math.max(4,40*k));line(c,GATES.cir.map(q=>[X(q[2]),Y(q[0])]),'#6fd3ff',1.5,[3,5]);line(c,A.map(q=>[X(q[4]),Y(q[3])]),YL,2.4);c.fillStyle='#fff';c.beginPath();c.arc(X(a[4]),Y(a[3]),6,0,7);c.fill();txt(c,'◀ sentido da pista '+LOC.pista,12,16,13,'#fff','left',600)}
 }

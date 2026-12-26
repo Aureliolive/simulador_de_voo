@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Simulador Pista 36</title>
-<meta name="claude:search" content="Simulador de voo 3D no navegador, em português, para treinar descolagem, pouso e circuito com um monomotor numa ilha. A pessoa pilota por toque, rato ou teclado, escolhe o vento e recebe uma nota pelo pouso. Tem cabine em 3D com todos os comandos clicáveis no painel, linhas de ILS, radar de terreno, instrumentos digitais ou de ponteiros, análise do voo em gráficos, luzes PAPI e câmeras por fora e da torre. Flight simulator, landing game, jogo de avião.">
+<meta name="claude:search" content="Simulador de voo 3D no navegador, em português, para descolagem, pouso e circuito com um monomotor no aeroporto de Fortaleza ou numa ilha. A pessoa pilota por toque, rato ou teclado, escolhe o vento e recebe uma nota pelo pouso. Tem cabine em 3D com todos os comandos clicáveis no painel, linhas de ILS, radar de terreno, instrumentos digitais ou de ponteiros, análise do voo em gráficos, luzes PAPI e câmeras por fora e da torre. Flight simulator, landing game, jogo de avião.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="css/estilo.css">
@@ -17,8 +17,11 @@
   <div id="wind" hidden></div>
   <div id="hud" hidden></div>
   <section class="sheet" id="menu"><div class="card">
-    <h1>Pista 36</h1>
-    <p>Um monomotor, uma ilha, 1500 m de asfalto. Escolha o exercício.</p>
+    <h1 id="tit">Fortaleza, pista 13</h1>
+    <p id="sub">Aeroporto Pinto Martins, 2.755 m de pista real, com a cidade e o mar à esquerda.</p>
+    <fieldset><legend>Aeroporto</legend><div class="seg">
+      <label><input type="radio" name="loc" id="l1" value="for" checked><span>Fortaleza</span></label>
+      <label><input type="radio" name="loc" id="l2" value="ilha"><span>Ilha</span></label></div></fieldset>
     <fieldset><legend>Exercício</legend><div class="seg">
       <label><input type="radio" name="mis" id="m1" value="dec" checked><span>Descolagem</span></label>
       <label><input type="radio" name="mis" id="m2" value="pou"><span>Pouso</span></label>
@@ -27,18 +30,19 @@
       <label><input type="radio" name="win" id="w1" value="0" checked><span>Calmo</span></label>
       <label><input type="radio" name="win" id="w2" value="1"><span>Lateral 8&nbsp;kt</span></label>
       <label><input type="radio" name="win" id="w3" value="2"><span>Rajadas 15&nbsp;kt</span></label></div></fieldset>
-    <fieldset><legend>Vista</legend><div class="seg">
-      <label><input type="radio" name="vis" id="v1" value="1" checked><span>Dentro da cabine</span></label>
+    <div class="par"><fieldset><legend>Vista</legend><div class="seg">
+      <label><input type="radio" name="vis" id="v1" value="1" checked><span>Cabine</span></label>
       <label><input type="radio" name="vis" id="v2" value="0"><span>Por fora</span></label></div></fieldset>
     <fieldset><legend>Instrumentos</legend><div class="seg">
       <label><input type="radio" name="ins" id="i1" value="1" checked><span>Digital</span></label>
-      <label><input type="radio" name="ins" id="i2" value="0"><span>Ponteiros</span></label></div></fieldset>
+      <label><input type="radio" name="ins" id="i2" value="0"><span>Ponteiros</span></label></div></fieldset></div>
     <label class="chk"><input type="checkbox" id="assist" checked>Assistência: o avião mantém a atitude quando solta o manche</label>
     <label class="chk"><input type="checkbox" id="inv">Inverter manche: empurrar para cima faz subir</label>
     <button class="go" id="start" disabled>A carregar o cenário…</button>
     <details><summary>Comandos do teclado</summary><dl>
       <dt>Setas</dt><dd>Manche (↓ sobe o nariz)</dd><dt>W / S</dt><dd>Mais / menos potência</dd><dt>A / D</dt><dd>Leme</dd>
       <dt>F / V</dt><dd>Baixar / recolher flaps</dd><dt>Espaço</dt><dd>Freios</dd><dt>Rato</dt><dd>Arraste o manche e a potência no painel; clique nos botões</dd><dt>Q / E</dt><dd>Olhar à esquerda / direita na cabine</dd><dt>I</dt><dd>Digital ou ponteiros</dd><dt>Z / X</dt><dd>Alcance do radar</dd><dt>C, P, R</dt><dd>Câmera, pausa, recomeçar</dd></dl></details>
+    <p class="cred">Fortaleza: dados do mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>, ODbL. Casas e prédios são ilustrativos.</p>
   </div></section>
   <section class="sheet" id="end" hidden><div class="card">
     <h2 id="et"></h2><div id="score"></div><p id="em"></p><div id="rows"></div>
@@ -74,7 +78,9 @@
 <script src="js/fisica.js"></script>
 <script src="js/exercicios.js"></script>
 <script src="js/instrutor.js"></script>
+<script src="dados/fortaleza.js"></script>
 <script src="js/cena.js"></script>
+<script src="js/fortaleza.js"></script>
 <script src="js/aviao.js"></script>
 <script src="js/cabine.js"></script>
 <script src="js/painel.js"></script>

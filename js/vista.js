@@ -19,7 +19,7 @@ function draw(dt){
     const di=Math.min(1.5,k=='tall'?ds(1.1,fov):k=='low'?ds(1.24,fov):Math.max(.845,ds(1.12,fov)));EYE[2]=di-.605;
     const yb=.415-LAY[k].H/1000,pt=fov/2-.4-Math.atan((EYE[1]-yb)/di)/D;dashFit(k,h/(2*Math.tan(fov/2*D))/di*.001);openTop=di>.92&&Math.abs(look.x)<.35;
     const r=axes().r,P=look.y+pt*D,Y=look.x,q=[Math.sin(Y)*Math.cos(P),Math.sin(P),Math.cos(Y)*Math.cos(P)];look.q=q;cp=[0,1,2].map(i=>p[i]+r[i]*EYE[0]+u[i]*EYE[1]-f[i]*EYE[2]);if(!calm&&dt){const k=(S.gnd?clamp(S.ias/25,0,1)*.006:.0012*windK)+S.rpm*.0007;cp[1]+=Math.sin(S.t*61)*k*.6+Math.sin(S.t*23+1)*k}lk=[0,1,2].map(i=>cp[i]+(r[i]*q[0]+u[i]*q[1]+f[i]*q[2])*50);cm.up.set(...u)}
-  else if(cam==2){const T=[78,EL+24,-480],d=Math.hypot(p[0]-T[0],p[2]-T[2]);cp=T;lk=p;fov=clamp(2*Math.atan(18/d)/D,2.2,50)}
+  else if(cam==2){const T=LOC.torre,d=Math.hypot(p[0]-T[0],p[2]-T[2]);cp=T;lk=p;fov=clamp(2*Math.atan(18/d)/D,2.2,50)}
   else{
     const hd=S.ps+S.be*.6,dir=[Math.sin(hd),0,-Math.cos(hd)],want=[p[0]-dir[0]*13,p[1]+3.4-f[1]*7,p[2]-dir[2]*13],k=camInit?1:1-Math.exp(-dt*5);
     for(let i=0;i<3;i++)camP[i]=(camInit?want[i]:camP[i]+S.v[i]*dt+(want[i]-camP[i]-S.v[i]*dt)*k);

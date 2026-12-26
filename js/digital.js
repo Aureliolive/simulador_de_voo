@@ -21,7 +21,7 @@ function pfd(c,w,h){
   c.save();c.translate(cx,cy);c.rotate(-S.ph);const y0=S.th/D*px,g=c.createLinearGradient(0,y0-h,0,y0);g.addColorStop(0,'#1a56a8');g.addColorStop(1,'#5aa3dd');c.fillStyle=g;c.fillRect(-w*2,y0-h*6,w*4,h*6);c.fillStyle='#6d4a2c';c.fillRect(-w*2,y0,w*4,h*6);line(c,[[-w*2,y0],[w*2,y0]],'#fff',1.6);c.restore();
   // pista sintética, na posição real
   const pr=(x,y,z)=>{const d=[x-S.p[0],y-S.p[1],z-S.p[2]],a=dot(d,f);return a>4?[cx+dot(d,r)/a*57.3*px,cy-dot(d,u)/a*57.3*px]:null};
-  const zn=Math.min(0,S.p[2]-25);if(zn>-RL&&Math.cos(S.ps)>.2){const q=[pr(-20,EL,zn),pr(20,EL,zn),pr(20,EL,-RL),pr(-20,EL,-RL)];if(q.every(Boolean)){c.fillStyle='#3b3f42';c.strokeStyle='#fff';c.lineWidth=1.3;c.beginPath();q.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill();c.stroke();line(c,[pr(0,EL,zn),pr(0,EL,-RL)],'#fff',1,[4,4])}
+  const zn=Math.min(0,S.p[2]-25);if(zn>-RL&&Math.cos(S.ps)>.2){const q=[pr(-RW/2,EL,zn),pr(RW/2,EL,zn),pr(RW/2,EL,-RL),pr(-RW/2,EL,-RL)];if(q.every(Boolean)){c.fillStyle='#3b3f42';c.strokeStyle='#fff';c.lineWidth=1.3;c.beginPath();q.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill();c.stroke();line(c,[pr(0,EL,zn),pr(0,EL,-RL)],'#fff',1,[4,4])}
     const a=pr(0,EL,Math.min(S.p[2]-60,4000)),b=pr(0,EL,0);if(a&&b&&S.p[2]>80)line(c,[a,b],MG,1.6,[7,5])}
   // escada de arfagem
   c.save();c.translate(cx,cy);c.rotate(-S.ph);c.beginPath();c.rect(-w*.24,-h*.33,w*.44,h*.66);c.clip();
@@ -53,9 +53,9 @@ function pfd(c,w,h){
   line(c,[[gx-6*k,cy],[gx+6*k,cy]],YL,2);line(c,[[cx,ly-6*k],[cx,ly+6*k]],YL,2);
   // agulhas do ILS sobre o horizonte: voe na direção delas até cruzarem no centro
   {const a=w*.15,b=h*.24,sh=(p)=>{line(c,p,'#000a',Math.max(5,5*k));line(c,p,MG,Math.max(2.6,2.6*k))};if(n.lk){const x=cx-clamp(n.loc/2.5,-1,1)*w*.13;sh([[x,cy-b],[x,cy+b]])}if(n.ok){const y=cy+clamp(n.ang-3,-1,1)*h*.21;sh([[cx-a,y],[cx+a,y]])}
-    txt(c,n.lk?'ILS 36':'ILS —',tw+6*k,fs*.95,fs,n.lk?GN:'#ffffffa0','left');if(n.lk)txt(c,nf(nm(Math.hypot(n.x,n.z+300)),1)+' NM',w-tw-6*k,fs*.95,fs,'#fff','right')}
+    txt(c,n.lk?'ILS '+LOC.pista:'ILS —',tw+6*k,fs*.95,fs,n.lk?GN:'#ffffffa0','left');if(n.lk)txt(c,nf(nm(Math.hypot(n.x,n.z+300)),1)+' NM',w-tw-6*k,fs*.95,fs,'#fff','right')}
   if(n.ok)dia(c,gx,cy+clamp(n.ang-3,-1,1)*gh,6*k,MG);if(n.lk)dia(c,cx-clamp(n.loc/2.5,-1,1)*lw,ly,6*k,MG);
-  const hd=(Math.round(S.ps/D)+360)%360||360;txt(c,String(hd).padStart(3,'0')+'°',cx,h-fs*.68,fs*1.05);
+  const hd=rumo(S.ps);txt(c,String(hd).padStart(3,'0')+'°',cx,h-fs*.68,fs*1.05);
   if(S.stall){c.fillStyle='#f0452a';c.fillRect(cx-w*.14,h*.14,w*.28,fs*1.7);txt(c,'PERDA',cx,h*.14+fs*.88,fs*1.2)}
   c.restore();
 }
