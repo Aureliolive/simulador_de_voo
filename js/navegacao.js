@@ -10,6 +10,10 @@ function ilsDial(c,x,y,R){ // indicador clássico de agulhas cruzadas
 }
 const nm=m=>m/1852;
 function ilsBox(c,w,h){
+  if(w>h*1.3){ // ecrã largo: indicador à esquerda, distância e PAPI à direita
+    const R=h/2-4,n=nav(),fs=clamp(h/8.5,10,20),d=n.z+300,on=mis!='dec'&&d>50,pa=Math.atan2(S.p[1]-EL-AV.h+.07,Math.max(1,d))/D,x=(w+R*2+8)/2;c.fillStyle='#05080a';c.fillRect(0,0,w,h);ilsDial(c,R+4,h/2,R);
+    txt(c,'DME',x,h*.16,fs*.85,'#a9c9c3','center',600);txt(c,on?nf(nm(Math.hypot(n.x,d)),1):'—',x,h*.34,fs*1.5);txt(c,'NM',x,h*.49,fs*.8,'#6fd3ff','center',600);txt(c,'PAPI',x,h*.68,fs*.85,'#a9c9c3','center',600);
+    const r=(w-R*2-16)/12;[3.5,3.17,2.83,2.5].forEach((l,i)=>{c.fillStyle=!on?'#2a3336':pa>l?'#fff':'#f0301c';c.beginPath();c.arc(x+(i-1.5)*r*2.7,h*.84,r,0,7);c.fill()});return}
   const side=w>h*.8,R=side?Math.min(w/2-6,h*.33):w/2-4,n=nav(),fs=clamp(w/9.5,11,22);c.fillStyle='#0e1517';c.fillRect(0,0,w,h);ilsDial(c,w/2,R+4,R);
   const d=n.z+300,pa=Math.atan2(S.p[1]-EL-AV.h+.07,Math.max(1,d))/D,y=R*2+12,H=h-y,on=mis!='dec'&&d>50;
   const dm=on?nf(nm(Math.hypot(n.x,d)),1)+' NM':'—';

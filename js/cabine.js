@@ -2,7 +2,7 @@
 /* ---------- Interior da cabine ---------- */
 function buildCabin(L,mesh,box,Sd){
   const T=THREE;cabSc=new T.Scene();cabCm=new T.PerspectiveCamera(60,1,.03,20);
-  cabL_=new T.HemisphereLight(K(0xcfe4fa),K(0x7a6d58),.8);cabSc.add(cabL_);cabSun=new T.DirectionalLight(K(0xfff0d4),2.3);cabSun.castShadow=true;cabSun.shadow.mapSize.set(1024,1024);Object.assign(cabSun.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.5,far:8});cabSun.shadow.bias=-.002;cabSun.shadow.normalBias=.012;cabSun.shadow.radius=2.5;cabSc.add(cabSun,cabSun.target);cabSun.target.position.set(0,.3,.2);
+  cabL_=new T.HemisphereLight(K(0xcfe4fa),K(0x7a6d58),.8);cabSc.add(cabL_);cabSun=new T.DirectionalLight(K(0xfff0d4),2.3);cabSun.castShadow=true;cabSun.shadow.mapSize.set(1024,1024);Object.assign(cabSun.shadow.camera,{left:-1.7,right:1.7,top:1.7,bottom:-1.7,near:.5,far:8});cabSun.shadow.bias=-.002;cabSun.shadow.normalBias=.012;cabSun.shadow.radius=2.5;cabSc.add(cabSun,cabSun.target);cabSun.target.position.set(0,.3,.2);
   const tq=L(0x3b4446,.7),dk=L(0x15191a,.9),cr=L(0xb9b5aa,.85),tan=L(0x7a4425,.6),met=Sd(0x8d9294,.5,.6);
   const add=(g,m,x,y,z,p=cabSc)=>mesh(g,m,x,y,z,p);
   const rod=(a,b,w,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),o=add(new T.CylinderGeometry(w,w,d.length(),10),m,0,0,0);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o};
@@ -34,11 +34,13 @@ function buildCabin(L,mesh,box,Sd){
   parts.low.push(...parts.cush);
   // punho da potência, desliza na ranhura do painel
   parts.lev=new T.Group();cabSc.add(parts.lev);const a=add(new T.CylinderGeometry(.006,.006,.03,10),met,0,0,.012,parts.lev);a.rotation.x=Math.PI/2;const kn=add(new T.CylinderGeometry(.021,.021,.056,18),L(0xc92f16,.35),0,0,.034,parts.lev);kn.rotation.z=Math.PI/2;
-  // cabine do jato: revestimento cinzento, montante central e painel superior
+  // cabine do jato: versão compacta para telemóvel (a completa está em cabine-jato.js)
   const J=parts.cabJ=[],jt=o=>{J.push(o);return o},cj=L(0x59656b,.8),ck=L(0x2a3236,.8);
   for(const s of [-1,1]){jt(add(box(.03,1.3,1.86),cj,s*.55,-.28,.22));jt(rod([s*.5,.44,-.7],[s*.36,1.63,-.14],.03,ck));jt(rod([s*.56,.4,.1],[s*.52,.95,.0],.04,ck));jt(add(box(.05,.03,.9),ck,s*.53,.385,-.1))}
-  jt(rod([0,.45,-.72],[0,1.65,-.14],.021,ck));
   parts.topJ=[jt(rod([-.56,.945,-.45],[.56,.945,-.45],.05,ck)),jt(add(box(.62,.05,.62),ck,0,.935,-.08))];
   const ov=canvas(256,256,(c,w,h)=>{c.fillStyle='#1d2427';c.fillRect(0,0,w,h);for(let j=0;j<7;j++)for(let i=0;i<8;i++){c.fillStyle='#0c1011';c.fillRect(10+i*30,10+j*34,22,24);c.fillStyle=['#5be08a','#d8dedc','#d8dedc','#ffb347'][(i*3+j*5)%4];c.fillRect(14+i*30,(i+j)%2?14+j*34:22+j*34,14,8)}}),op=jt(add(new T.PlaneGeometry(.58,.58),new T.MeshStandardMaterial({map:ov,roughness:.7,emissive:0xffffff,emissiveMap:ov,emissiveIntensity:.25}),0,.908,-.08));op.rotation.x=Math.PI/2;parts.topJ.push(op);
   cabSc.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+  // a cabine pequena vira um grupo; o painel com mostradores é partilhado com a do jato
+  const P=parts.cabPeq=new T.Group(),fora=[parts.dash,parts.lev,cabL_,cabSun,cabSun.target];for(const o of [...cabSc.children])if(!fora.includes(o))P.add(o);cabSc.add(P);
+  parts.levP=parts.lev;parts.ykP=parts.yk;buildCabineJato(L,box,Sd);parts.levJ.visible=parts.cabGrande.visible=false;
 }

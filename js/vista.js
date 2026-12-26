@@ -13,12 +13,17 @@ function draw(dt){
   const spin=S.rpm*.8+.25;parts.prop.rotation.z-=spin*dt*55;parts.prop.visible=spin<.5;parts.disc.visible=spin>=.4||mode!='menu';
   if(parts.trem){parts.trem.visible=S.trx>.04;parts.trem.position.y=(1-(S.trx??1))*1.7}if(parts.fan)parts.fan.forEach(o=>o.rotation.z-=(.15+S.rpm)*dt*40);
   parts.fl.forEach(o=>o.rotation.x=S.fl*32*D);parts.ai.forEach((o,i)=>o.rotation.x=(i?-1:1)*(S.a||0)*18*D);parts.el.rotation.x=-(S.e||0)*20*D;parts.ru.rotation.y=(S.rd||0)*22*D;
-  let fov=w<h?68:58,cp,lk;
+  let fov=w<h?68:58,cp,lk,desvio=0; // desvio: o olho sai do centro sem mudar o enquadramento
+
   if(mode=='menu'){const a=calm?.7:.7+performance.now()/22000;cp=[p[0]+Math.sin(a)*AV.menu[0],p[1]+AV.menu[1],p[2]+Math.cos(a)*AV.menu[0]];lk=[p[0],p[1]+(w<700?0:.6),p[2]]}
   else if(cam==1){
-    const as=w/h,k=as<.62?'tall':h<480&&as>1.3?'low':'wide',ds=(m,f)=>m/(2*Math.tan(f/2*D)*as);fov=k=='tall'?72:62;EYE[1]=k=='low'?.57:.63;EYE[0]=k=='wide'&&as>=1.5?-.2:0;
-    const di=Math.min(1.5,k=='tall'?ds(1.1,fov):k=='low'?ds(1.24,fov):Math.max(.845,ds(1.12,fov)));EYE[2]=di-.605;
-    const yb=.415-LAY[k].H/1000,pt=fov/2-.4-Math.atan((EYE[1]-yb)/di)/D;dashFit(k,h/(2*Math.tan(fov/2*D))/di*.001);openTop=di>.92&&Math.abs(look.x)<.35;
+    const as=w/h,k=as<.62?'tall':h<480&&as>1.3?'low':AV.jato?'jato':'wide',ds=(m,f)=>m/(2*Math.tan(f/2*D)*as);fov=k=='tall'?72:62;EYE[1]=k=='low'?.57:.63;EYE[0]=k=='wide'&&as>=1.5?-.2:0;
+    let di,yb,pt;
+    if(k=='jato'){ // panorâmica ao centro; em janelas estreitas ou em "Perto", lugar do comandante
+      const lado=perto||as<1.45;fov=lado?66:2*Math.atan(1.03/Math.max(as,1.6))/D;const t=2*Math.tan(fov/2*D);di=lado?Math.max(.74,1.17/(t*as)):Math.max(1,2.06/(t*as));EYE[0]=lado?-.41:-.115;desvio=lado?0:.115/di;EYE[1]=.70;EYE[2]=LAY.jato.z+di;yb=LAY.jato.top-LAY.jato.H/1000;pt=fov/2-.3-Math.atan((EYE[1]-yb)/di)/D;dashFit(k,h/t/di*.001);openTop=false;parts.tetoJ.position.y=lado?.03:-.088;
+    }else{
+    di=Math.min(1.5,k=='tall'?ds(1.1,fov):k=='low'?ds(1.24,fov):Math.max(.845,ds(1.12,fov)));EYE[2]=di-.605;
+    yb=.415-LAY[k].H/1000;pt=fov/2-.4-Math.atan((EYE[1]-yb)/di)/D;dashFit(k,h/(2*Math.tan(fov/2*D))/di*.001);openTop=di>.92&&Math.abs(look.x)<.35}
     const r=axes().r,P=look.y+pt*D,Y=look.x,q=[Math.sin(Y)*Math.cos(P),Math.sin(P),Math.cos(Y)*Math.cos(P)];look.q=q;cp=[0,1,2].map(i=>p[i]+r[i]*(EYE[0]+AV.olho[0])+u[i]*(EYE[1]+AV.olho[1])-f[i]*(EYE[2]-AV.olho[2]));if(!calm&&dt){const k=(S.gnd?clamp(S.ias/25,0,1)*.006:.0012*windK)+S.rpm*.0007;cp[1]+=Math.sin(S.t*61)*k*.6+Math.sin(S.t*23+1)*k}lk=[0,1,2].map(i=>cp[i]+(r[i]*q[0]+u[i]*q[1]+f[i]*q[2])*50);cm.up.set(...u)}
   else if(cam==2){const T=LOC.torre,d=Math.hypot(p[0]-T[0],p[2]-T[2]);cp=T;lk=p;fov=clamp(2*Math.atan(AV.torre/d)/D,2.2,50)}
   else{
@@ -28,7 +33,8 @@ function draw(dt){
   }
   if(cam!=1||mode=='menu')cm.up.set(0,1,0);
   const inn=cam==1&&mode!='menu';parts.glass.visible=!inn;parts.body.forEach(o=>o.visible=!inn);parts.cowl.visible=inn;{const o=inn&&openTop;const j=!!AV.jato;parts.cabL.forEach(m=>m.visible=!j);parts.cabJ.forEach(m=>m.visible=j);parts.topJ.forEach(m=>m.visible=j&&!o);parts.roof.forEach(m=>m.visible=!o);parts.wing.forEach(m=>m.visible=!o)}parts.disc.material.opacity=inn?.22:.55;
-  if(cm.fov!=fov){cm.fov=fov;cm.updateProjectionMatrix()}
+  const descentra=c=>{const m=c.projectionMatrix.elements;m[8]=m[0]*desvio;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()};
+  if(cm.fov!=fov||cm.des!=desvio){cm.fov=fov;cm.des=desvio;cm.updateProjectionMatrix()}descentra(cm);
   cm.position.set(...cp);cm.lookAt(...lk);parts.sky.position.set(cp[0],0,cp[2]);
   sun.target.position.set(...p);sun.position.set(...p.map((v,i)=>v+SUN[i]*340));U.t.value+=dt;parts.bcn.visible=U.t.value%1.1<.12;
   for(const s of smoke)if(s.life>0){s.life-=dt;const k=1-s.life/1.6;s.visible=s.life>0;s.scale.setScalar(.6+k*4.5);s.position.x+=wind[0]*dt;s.position.y+=dt*.7;s.position.z+=wind[2]*dt+S.v[2]*.12*dt;s.material.opacity=.5*(1-k)}
@@ -40,8 +46,8 @@ function draw(dt){
   const wv=Math.hypot(wind[0],wind[2]);sock.rotation.set(-lerp(75,8,clamp(wv/7,0,1))*D*1,Math.atan2(-wind[0],-wind[2]),0,'YXZ');
   R3.autoClear=true;R3.render(sc,cm);
   if(inn){
-    {const g=parts.yk;g.w.rotation.z=-C.x*50*D;g.position.z=g.z0+C.y*.05;const L=lay.thr;parts.lev.position.set((L[0]+L[2]/2)/1000-.54,.415-thrY()/1000,-.605);parts.lev.scale.setScalar(L[2]/92)}dash();
-    cabCm.fov=cm.fov;cabCm.aspect=cm.aspect;cabCm.updateProjectionMatrix();cabCm.position.set(...EYE);const q=look.q;cabCm.lookAt(EYE[0]+q[0],EYE[1]+q[1],EYE[2]-q[2]);
+    {const g=parts.yk;if(g.lado){g.w.rotation.set(C.y*20*D,0,-C.x*20*D)}else{g.w.rotation.z=-C.x*50*D;g.position.z=g.z0+C.y*.05}const L=lay.thr;parts.lev.position.set(...noPainel(L[0]+L[2]/2,thrY()));parts.lev.scale.setScalar(L[2]/92)}dash();
+    cabCm.fov=cm.fov;cabCm.aspect=cm.aspect;cabCm.updateProjectionMatrix();descentra(cabCm);cabCm.position.set(...EYE);const q=look.q;cabCm.lookAt(EYE[0]+q[0],EYE[1]+q[1],EYE[2]-q[2]);
     cabSun.position.set(...SUN).multiplyScalar(4).applyQuaternion(plane.quaternion.clone().invert()).add(cabSun.target.position);
     R3.autoClear=false;R3.clearDepth();R3.render(cabSc,cabCm);R3.autoClear=true;
   }
