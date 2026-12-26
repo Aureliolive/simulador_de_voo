@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Simulador Pista 36</title>
+<meta name="claude:search" content="Simulador de voo 3D no navegador, em português, para treinar descolagem, pouso e circuito com um monomotor numa ilha. A pessoa pilota por toque, rato ou teclado, escolhe o vento e recebe uma nota pelo pouso. Tem cabine em 3D com todos os comandos clicáveis no painel, linhas de ILS, radar de terreno, instrumentos digitais ou de ponteiros, análise do voo em gráficos, luzes PAPI e câmeras por fora e da torre. Flight simulator, landing game, jogo de avião.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="idle">
+<main id="view">
+  <canvas id="gl" role="img" aria-label="Vista 3D do voo. Na cabine, os comandos estão no painel do avião e também no teclado."></canvas>
+  <div id="papi" hidden><span>PAPI</span><i></i><i></i><i></i><i></i></div>
+  <div id="bar" hidden><button id="bcam">Câmera</button><button id="bsnd">Som</button><button id="bpause">Pausa</button></div>
+  <div id="tip" hidden></div>
+  <div id="wind" hidden></div>
+  <div id="hud" hidden></div>
+  <section class="sheet" id="menu"><div class="card">
+    <h1>Pista 36</h1>
+    <p>Um monomotor, uma ilha, 1500 m de asfalto. Escolha o exercício.</p>
+    <fieldset><legend>Exercício</legend><div class="seg">
+      <label><input type="radio" name="mis" id="m1" value="dec" checked><span>Descolagem</span></label>
+      <label><input type="radio" name="mis" id="m2" value="pou"><span>Pouso</span></label>
+      <label><input type="radio" name="mis" id="m3" value="cir"><span>Circuito completo</span></label></div></fieldset>
+    <fieldset><legend>Vento</legend><div class="seg">
+      <label><input type="radio" name="win" id="w1" value="0" checked><span>Calmo</span></label>
+      <label><input type="radio" name="win" id="w2" value="1"><span>Lateral 8&nbsp;kt</span></label>
+      <label><input type="radio" name="win" id="w3" value="2"><span>Rajadas 15&nbsp;kt</span></label></div></fieldset>
+    <fieldset><legend>Vista</legend><div class="seg">
+      <label><input type="radio" name="vis" id="v1" value="1" checked><span>Dentro da cabine</span></label>
+      <label><input type="radio" name="vis" id="v2" value="0"><span>Por fora</span></label></div></fieldset>
+    <fieldset><legend>Instrumentos</legend><div class="seg">
+      <label><input type="radio" name="ins" id="i1" value="1" checked><span>Digital</span></label>
+      <label><input type="radio" name="ins" id="i2" value="0"><span>Ponteiros</span></label></div></fieldset>
+    <label class="chk"><input type="checkbox" id="assist" checked>Assistência: o avião mantém a atitude quando solta o manche</label>
+    <label class="chk"><input type="checkbox" id="inv">Inverter manche: empurrar para cima faz subir</label>
+    <button class="go" id="start" disabled>A carregar o cenário…</button>
+    <details><summary>Comandos do teclado</summary><dl>
+      <dt>Setas</dt><dd>Manche (↓ sobe o nariz)</dd><dt>W / S</dt><dd>Mais / menos potência</dd><dt>A / D</dt><dd>Leme</dd>
+      <dt>F / V</dt><dd>Baixar / recolher flaps</dd><dt>Espaço</dt><dd>Freios</dd><dt>Rato</dt><dd>Arraste o manche e a potência no painel; clique nos botões</dd><dt>Q / E</dt><dd>Olhar à esquerda / direita na cabine</dd><dt>I</dt><dd>Digital ou ponteiros</dd><dt>Z / X</dt><dd>Alcance do radar</dd><dt>C, P, R</dt><dd>Câmera, pausa, recomeçar</dd></dl></details>
+  </div></section>
+  <section class="sheet" id="end" hidden><div class="card">
+    <h2 id="et"></h2><div id="score"></div><p id="em"></p><div id="rows"></div>
+    <button class="go" id="again">Repetir</button><button class="alt" id="anab">Analisar o voo</button><button class="alt" id="tomenu">Mudar exercício</button>
+  </div></section>
+  <section class="sheet" id="ana" hidden><div>
+    <header><h2>Análise do voo</h2><button id="anx">Voltar</button></header>
+    <div id="anm"></div>
+    <div id="sc2"><div id="anr"></div><input type="range" id="scrub" min="0" value="0" aria-label="Momento do voo"></div>
+    <div id="figs">
+      <figure><figcaption>Rampa de subida e descida <small>ft, por distância à cabeceira em m</small></figcaption><canvas id="c1"></canvas></figure>
+      <figure><figcaption>Eixo da pista <small>m de desvio, por distância à cabeceira em m</small></figcaption><canvas id="c2"></canvas></figure>
+      <figure><figcaption>Velocidade <small>kt, por segundos de voo</small></figcaption><canvas id="c3"></canvas></figure>
+      <figure><figcaption>Altitude <small>ft, por segundos de voo</small></figcaption><canvas id="c4"></canvas></figure>
+      <figure id="figmap"><figcaption>Percurso <small>amarelo é o seu voo, azul é a rota prevista</small></figcaption><canvas id="c5"></canvas></figure>
+    </div></div></section>
+  <section class="sheet" id="pause" hidden><div class="card">
+    <h2>Em pausa</h2><p>O avião espera por si.</p>
+    <button class="go" id="resume">Continuar</button><button class="alt" id="restart">Recomeçar</button><button class="alt" id="quit">Mudar exercício</button>
+  </div></section>
+</main>
+<footer id="panel">
+  <div id="thr" role="slider" tabindex="0" aria-label="Potência" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="knob"></div><output id="tho">0%</output></div>
+  <div id="btn">
+    <div class="duo"><button id="fu" aria-label="Recolher flaps">▲</button><output id="fo">Flaps 0°</output><button id="fd" aria-label="Baixar flaps">▼</button></div>
+    <div class="duo"><button id="rl" aria-label="Leme esquerdo">◀</button><output>Leme</output><button id="rr" aria-label="Leme direito">▶</button></div><button id="brk">Freios</button>
+  </div>
+  <div id="stk" aria-label="Manche"><span id="su">descer</span><span id="sd">subir</span><div id="ball"></div></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/base.js"></script>
+<script src="js/relevo.js"></script>
+<script src="js/fisica.js"></script>
+<script src="js/exercicios.js"></script>
+<script src="js/instrutor.js"></script>
+<script src="js/cena.js"></script>
+<script src="js/aviao.js"></script>
+<script src="js/cabine.js"></script>
+<script src="js/painel.js"></script>
+<script src="js/vista.js"></script>
+<script src="js/ponteiros.js"></script>
+<script src="js/digital.js"></script>
+<script src="js/navegacao.js"></script>
+<script src="js/analise.js"></script>
+<script src="js/som.js"></script>
+<script src="js/comandos.js"></script>
+<script src="js/principal.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+/* Cabine turquesa, mostradores pretos, vermelhão só para o que pede ação. Paleta única nos dois temas. */
+:root{color-scheme:dark;--panel:#3f958f;--deep:#17423f;--dark:#0f2625;--ink:#fff;--red:#f0452a;--paper:#f4f7f3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:600 16px/1.4 "Barlow Semi Condensed","Arial Narrow",sans-serif;overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;background:var(--dark);padding:6px 12px;cursor:pointer;touch-action:none}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.on,button:active{background:var(--red)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#view{position:relative;flex:1;min-height:0;background:linear-gradient(#3b8ccb,#ffe2c2 62%,#23808f 62%);overflow:hidden}
+#gl{touch-action:none;position:absolute;inset:0;width:100%;height:100%;display:block}
+#bar{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+#tip{position:absolute;left:50%;top:66px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#0f2625e0;padding:8px 14px;border-radius:8px;text-align:center;font-size:17px;line-height:1.25}
+#tip.warn{background:var(--red)}
+#papi{position:absolute;left:12px;top:14px;display:flex;gap:6px;align-items:center;background:#0f2625e0;border-radius:8px;padding:8px 10px;font-size:14px}
+#papi i{width:12px;height:12px;border-radius:50%;background:#fff}
+#wind{position:absolute;left:12px;bottom:10px;background:#0f2625e0;border-radius:8px;padding:4px 10px;font-size:14px}
+.sheet{position:absolute;inset:0;z-index:5;display:flex;overflow:auto;padding:16px}
+.card{color-scheme:light;margin:auto auto auto max(0px,4vw);width:min(430px,100%);background:var(--paper);color:var(--dark);border-radius:14px;padding:20px;box-shadow:0 12px 0 #0f262540}
+@media(max-width:600px){.card{color-scheme:light;margin:auto}}
+.card h1,.card h2{font-size:36px;line-height:1.05;margin:0 0 6px;font-weight:700}
+.card p{margin:0 0 14px;font-weight:500}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{padding:0;margin-bottom:5px;font-size:15px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;padding:4px 6px;border-radius:8px;background:#d5e4df;text-align:center;line-height:1.15}
+.seg input:checked+span{background:var(--deep);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500;line-height:1.2}
+.chk input{width:22px;height:22px;accent-color:var(--deep);flex:none}
+.go{width:100%;background:var(--red);color:#fff;font-size:20px;min-height:54px;margin-top:8px}
+.go:disabled{background:#6f8a86}
+.alt{background:#d5e4df;color:var(--dark);width:100%;margin-top:8px}
+details{margin-top:10px;font-weight:500}summary{min-height:32px;cursor:pointer;font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:4px 0 0}dt{font-weight:700}dd{margin:0}
+#score{font-size:84px;line-height:1;font-weight:700;color:var(--red)}#score small{font-size:22px;color:var(--dark)}
+#rows div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #0f262530;font-weight:500}#rows b{font-weight:700;text-align:right}
+/* Comandos flutuantes: só nas vistas exteriores e em ecrãs de toque. Na cabine tudo está no painel do avião. */
+#panel{position:fixed;inset:auto 0 0;z-index:3;display:none;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:end;padding:10px 12px max(12px,env(safe-area-inset-bottom));pointer-events:none}
+#panel>*{pointer-events:auto}
+#thr,#stk,.duo,#brk{opacity:.82}
+@media(pointer:coarse){.fly:not(.cab) #panel{display:grid}.fly:not(.cab) #hud{bottom:190px}}
+#thr{width:58px;height:150px;position:relative;background:var(--dark);border-radius:10px;touch-action:none}
+#thr::before{content:"";position:absolute;left:50%;top:18px;bottom:36px;width:8px;margin-left:-4px;background:#000;border-radius:4px}
+#knob{position:absolute;left:8px;right:8px;height:26px;border-radius:7px;background:var(--red);box-shadow:inset 0 -6px 0 #0003}
+#thr output{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:14px}
+#stk{width:138px;height:138px;border-radius:50%;background:radial-gradient(circle,#0a1a19 0 30%,var(--dark) 31%);position:relative;touch-action:none}
+#stk span{position:absolute;left:0;right:0;text-align:center;font-size:13px}
+#stk span:first-child{top:8px}#stk span:nth-child(2){bottom:8px}
+#ball{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff,#c9d6d2 55%,#8ea5a0)}
+#btn{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.duo{display:flex;align-items:center;gap:4px;background:var(--dark);border-radius:8px}.duo output{white-space:nowrap;width:66px;text-align:center;font-size:15px;line-height:1.1}
+#hud{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:18px;white-space:nowrap;font-size:20px;font-weight:700;text-shadow:0 1px 4px #000c,0 0 2px #000}
+#hud small{font-size:14px;font-weight:600}
+@media(max-width:640px){#hud{gap:12px;font-size:17px}}
+.cab #papi,.cab #tip,.cab #wind,.cab #bar,.cab #hud{display:none}
+#ana{background:#0f2625;display:block;user-select:text;-webkit-user-select:text}
+#ana>div{max-width:1240px;margin:auto}
+#ana header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+#ana h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0}
+#ana header button{background:var(--red);flex:none}
+#anm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 20px;margin-bottom:14px}
+#anm b{display:block;font-size:28px;line-height:1.15}#anm span{color:#a9c9c3;font-weight:500}
+#figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+#figs figure{margin:0}#figs figcaption{margin-bottom:4px}#figs figcaption small{color:#a9c9c3;font-size:14px;font-weight:500}
+#figs canvas{width:100%;height:clamp(180px,27vh,280px);display:block;border-radius:8px;touch-action:pan-y}
+#figmap{grid-column:1/-1}#figmap canvas{height:340px}
+#sc2{position:sticky;top:-16px;background:#0f2625;padding:6px 0 10px;z-index:1}
+#scrub{width:100%;height:44px;margin:0;accent-color:#ffd23c}#anr{font-size:17px;min-height:24px;white-space:pre-wrap}
