@@ -1,6 +1,6 @@
 # Simulador Pista 36
 
-Simulador de descolagem e pouso em 3D que roda no navegador, sem instalação. Um monomotor a hélice ou um jato bimotor, em dois aeroportos: Fortaleza (Pinto Martins, pista 13) e uma ilha imaginária.
+Simulador de decolagem e pouso em 3D que roda no navegador, sem instalação. Um monomotor a hélice ou um jato bimotor, em dois aeroportos: Fortaleza (Pinto Martins, pista 13) e uma ilha imaginária.
 
 ## Rodar
 
@@ -17,7 +17,7 @@ e entre em http://localhost:8000. É preciso internet para carregar o Three.js e
 - Fortaleza com pista, táxis, terminal, ruas, lagoas e litoral nas posições reais
 - Dia, pôr do sol e noite, com a pista e a cidade iluminadas
 - Dois aviões com física própria; o jato tem trem recolhível e inversão de empuxo ao travar
-- Três exercícios: descolagem, pouso e circuito completo, com vento calmo, lateral ou com rajadas
+- Três exercícios: decolagem, pouso e circuito completo, com vento calmo, lateral ou com rajadas
 - Cabine em 3D com todos os comandos no painel: manche, potência, flaps, leme, freio, câmera, som e pausa
 - Ecrã de voo com agulhas de ILS, indicador ILS clássico, DME e PAPI
 - Radar de relevo com alcance de 1, 2 e 4 NM e alerta de terreno
@@ -53,7 +53,7 @@ Com rato ou toque, arraste o manche e a potência no próprio painel e clique no
 | `js/exercicios.js` | Rotas, avaliação e acidentes |
 | `js/instrutor.js` | Mensagens de ajuda e alerta de terreno |
 | `js/cena.js` | Céu, mar, nuvens, pista e cenário da ilha |
-| `js/fortaleza.js` | Cenário de Fortaleza |
+| `js/cidades.js` | Cenário de Fortaleza |
 | `dados/fortaleza.js` | Mapa de Fortaleza já convertido para metros |
 | `ferramentas/gerar_fortaleza.py` | Como esse mapa foi gerado |
 | `js/aviao.js`, `js/cabine.js` | Modelos dos dois aviões (casco por secções, asas por perfis, pintura no sombreador) e cabine compacta para telemóvel |
@@ -91,3 +91,11 @@ O relevo é aproximado, sem levantamento. Casas, prédios, árvores e aviões es
 1. Junte uma entrada a `LOCAIS` em `js/relevo.js` com elevação, medidas da pista e rumo magnético.
 2. Escreva uma função que monta o cenário, como `mundoFortaleza`, e chame-a em `abrirMundo` (`js/cena.js`).
 3. Acrescente a opção "Aeroporto" em `index.html`.
+
+## Novidades
+
+- **Recife** (pista 18, 3.007 m) com ruas, rios, mangue e aeroporto do OpenStreetMap. `ferramentas/gerar_recife.py` gera `dados/recife.js`, que só é carregado quando faz falta.
+- **Voo completo** entre cidades: decolagem, cruzeiro resumido no mapa e chegada (`js/viagem.js`).
+- **Clima**: chuva, neblina e temporal (`js/clima.js`).
+- **Piloto automático do jato**, torre e avisos falados com a voz do navegador (`js/radio.js`). Tecla T.
+- **Emergências** e **missões** com estrelas (`js/emergencias.js`), **tráfego** (`js/trafego.js`) e **replay** (`js/replay.js`).

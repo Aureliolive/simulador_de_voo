@@ -26,7 +26,7 @@ function topoMake(){ // relevo visto pelo radar
   const n=180,H=topo.H=new Float32Array(n*n),[x,z,w]=LOC.area;topo.n=n;topo.x=x;topo.z=z;topo.w=w;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=ground(x+(i+.5)/n*w,z+(j+.5)/n*w);
   if(LOC.altos)for(const b of LOC.altos){const i=(b[0]-x)/w*n|0,j=(b[1]-z)/w*n|0,k=j*n+i;if(k>=0&&k<n*n)H[k]=Math.max(H[k],b[2])}
-  topo.im=(LOC.k=='for'?radarFor():canvas(n,n,c=>{const im=c.createImageData(n,n);for(let k=0;k<n*n;k++){const y=H[k],q=clamp(y/450,0,1);im.data.set([...(y<=0?[8,26,44]:[22+q*85,74-q*8,42+q*14]),255],k*4)}c.putImageData(im,0,0)})).image;
+  topo.im=(cidade?radarFor():canvas(n,n,c=>{const im=c.createImageData(n,n);for(let k=0;k<n*n;k++){const y=H[k],q=clamp(y/450,0,1);im.data.set([...(y<=0?[8,26,44]:[22+q*85,74-q*8,42+q*14]),255],k*4)}c.putImageData(im,0,0)})).image;
   topo.hz=document.createElement('canvas');topo.hz.width=topo.hz.height=n;topo.t=-9;
 }
 function hazard(){const n=topo.n,c=topo.hz.getContext('2d'),im=c.createImageData(n,n),a=S.p[1];for(let k=0;k<n*n;k++){const y=topo.H[k];if(y<EL+14)continue;if(y>a-30)im.data.set([232,54,30,235],k*4);else if(y>a-(LOC.altos?55:120))im.data.set([222,170,40,190],k*4)}c.putImageData(im,0,0);topo.t=S.t}
@@ -39,6 +39,7 @@ function radar(c,w,h){
   line(c,[P(0,0),P(0,5*1852)],MG,1.6,[7,5]);for(let i=1;i<=5;i++){const [a,b]=P(0,-300+i*1852),q=5;line(c,[[a-q,b],[a+q,b]],MG,1.6)}
   c.fillStyle='#fff';const [ax,az]=P(-20,-RL),rw=Math.max(3.5,40*k);c.fillRect(ax+20*k-rw/2,az,rw,RL*k);
   const Gt=GATES[mis];if(gi<Gt.length){line(c,[[0,0],...Gt.slice(gi).map(g=>P(g[0],g[2]))],'#6fd3ff',1.5,[3,4]);Gt.slice(gi).forEach((g,i)=>{const [a,b]=P(g[0],g[2]);c.strokeStyle=i?'#6fd3ff90':'#6fd3ff';c.lineWidth=i?1.3:2.4;c.strokeRect(a-4,b-4,8,8)})}
+  trafegoRadar(c,P,fs,S.ps);
   c.restore();
   // anéis e varrimento
   c.strokeStyle='#cfe3e055';c.lineWidth=1;for(const f of [.5,1]){c.beginPath();c.arc(cx,cy,R*f,0,7);c.stroke();txt(c,nf(RNG[rng]*f,RNG[rng]*f%1?1:0),cx+R*f*.72+4,cy-R*f*.72,fs*.85,'#cfe3e0','left',600)}

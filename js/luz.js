@@ -9,7 +9,7 @@ const HORAS={
   noite:{dir:[-.50,.42,-.62],sk:[[.026,.029,.044],[.030,.034,.045],[.0022,.0045,.014],[1,0,.04],[.20,.23,.28],[.012,.015,.025],[.055,.062,.085]],sol:[0x9db8e8,.2],ceu:[0x6f86b5,0x3a3430,.13],exp:1.3,cab:[.2,.26],farol:2.6}
 };
 let HORA='dia',ceuM=null,ceuL=null,cabL_=null,farol=null,envA=null;
-const luzU={esc:{value:600},ganho:{value:0}};
+const luzU={esc:{value:600},ganho:{value:0},vis:{value:15000}};
 function mudarHora(k){
   HORA=HORAS[k]?k:'dia';const h=HORAS[HORA],n=Math.hypot(...h.dir);h.dir.forEach((v,i)=>SUN[i]=v/n);U.SK.value[0].set(...SUN);h.sk.forEach((v,i)=>U.SK.value[i+1].set(...v));
   sun.color.copy(K(h.sol[0]));sun.intensity=h.sol[1];ceuL.color.copy(K(h.ceu[0]));ceuL.groundColor.copy(K(h.ceu[1]));ceuL.intensity=h.ceu[2];
@@ -25,7 +25,7 @@ function luzes(l){
   const n=l.length,p=new Float32Array(n*3),c=new Float32Array(n*3),t=new Float32Array(n),cs={};l.forEach((q,i)=>{p.set(q.slice(0,3),i*3);const k=cs[q[3]]||(cs[q[3]]=K(q[3]));k.toArray(c,i*3);t[i]=q[4]});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('cor',new THREE.BufferAttribute(c,3));g.setAttribute('tam',new THREE.BufferAttribute(t,1));
   const o=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:luzU,
-    vertexShader:'attribute vec3 cor;attribute float tam;uniform float esc,ganho;varying vec3 vC;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=length(m.xyz),s=tam*1.5*esc/d;gl_PointSize=clamp(s,2.2,52.);vC=cor*ganho*min(1.,pow(s/2.2,.7)+.05)*exp(-d/15000.);gl_Position=projectionMatrix*m;gl_Position.z-=.0004*gl_Position.w;}',
+    vertexShader:'attribute vec3 cor;attribute float tam;uniform float esc,ganho,vis;varying vec3 vC;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float d=length(m.xyz),s=tam*1.5*esc/d;gl_PointSize=clamp(s,2.2,52.);vC=cor*ganho*min(1.,pow(s/2.2,.7)+.05)*exp(-d/vis);gl_Position=projectionMatrix*m;gl_Position.z-=.0004*gl_Position.w;}',
     fragmentShader:'varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.,a=max(0.,1.-r);gl_FragColor=vec4(vC*(a*a*.75+smoothstep(.42,.12,r)*.9),1.);}'}));
   o.frustumCulled=false;o.renderOrder=6;o.visible=false;alvo.add(o);return o;
 }
@@ -34,6 +34,6 @@ function luzesPista(){
   const l=[],y=EL+.45,w=RW/2;for(let z=0;z<=RL;z+=30){l.push([0,y-.3,-z,z>RL-300?0xff4a2a:z>RL-900&&(z/30)%2?0xff4a2a:0xfff4dc,.75]);if(z%60==0)for(const s of [-1,1])l.push([s*(w+1.5),y,-z,z>RL-600?0xffc060:0xfff0c8,1.1])}
   for(let z=60;z<=900;z+=30)for(const s of [-1,1])for(const a of [9,10.5,12])l.push([s*a,y-.3,-z,0xfff4dc,.55]);
   for(let x=-w;x<=w;x+=3)l.push([x,y,3,0x2aff8a,1.2],[x,y,-RL-3,0xff2a1a,1.2]);
-  for(let i=1;i<=(LOC.k=='for'?26:9);i++){const z=30*i,g=Math.max(y,ground(0,z)+.8);for(const x of [-2,-1,0,1,2])l.push([x,g,z,0xfffaf0,1.2]);if(i==10)for(let x=-15;x<=15;x+=2.5)l.push([x,g,z,0xfffaf0,1.3]);if(i<10)for(const s of [-1,1])for(const a of [10,11.5,13])l.push([s*a,g,z,0xff3a22,.8])}
+  for(let i=1;i<=(cidade?26:9);i++){const z=30*i,g=Math.max(y,ground(0,z)+.8);for(const x of [-2,-1,0,1,2])l.push([x,g,z,0xfffaf0,1.2]);if(i==10)for(let x=-15;x<=15;x+=2.5)l.push([x,g,z,0xfffaf0,1.3]);if(i<10)for(const s of [-1,1])for(const a of [10,11.5,13])l.push([s*a,g,z,0xff3a22,.8])}
   luzes(l);
 }

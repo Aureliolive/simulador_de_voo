@@ -1,15 +1,15 @@
-"""Pouso com piloto automático num navegador sem janela. Uso: pouso.py [ilha]"""
+"""Pouso com piloto automático num navegador sem janela. Uso: pouso.py [ilha|rec]"""
 import pathlib
 import sys
 
 from playwright.sync_api import sync_playwright
 
 PAGINA = (pathlib.Path(__file__).resolve().parent.parent / "index.html").as_uri()
-LOCAL = 'ilha' if 'ilha' in sys.argv else 'for'
-PILOTO = """() => {
+LOCAL = next((k for k in ('ilha', 'rec') if k in sys.argv), 'for')
+PILOTO = """async () => {
   const lim = (v, a) => Math.max(-a, Math.min(a, v));
-  if (LOC.k !== 'LOCAL') { document.querySelector('[name=loc][value=LOCAL]').checked = true; abrirMundo('LOCAL'); }
-  document.querySelector('[value=pou]').checked = true;
+  marca({ loc: 'LOCAL', avi: 'leve', mis: 'pou', win: 0, cli: 'lim', eme: 'nada' });
+  await new Promise(r => preparar_(r));
   document.querySelector('[name=win][value="0"]').checked = true;
   document.getElementById('start').click();
   stick.on = true;

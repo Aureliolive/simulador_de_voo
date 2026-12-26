@@ -15,10 +15,11 @@ function step(dt){
   const t=S.t,agl=S.p[1]-EL;
   const w=[0,4.1,7.7][windK],g=windK==2?1+.28*Math.sin(t*.7)+.17*Math.sin(t*1.9+1):1,shear=lerp(.65,1,clamp(agl/60,0,1));
   wind=[-w*.8*g*shear,windK*.25*Math.sin(t*1.3)*clamp(agl/40,0,1),w*.6*g*shear]; // vento de nordeste
+  {const q=turb(t,agl);if(q)for(let i=0;i<3;i++)wind[i]+=q[i]}
   const {f,r,u}=axes(),va=S.v.map((v,i)=>v-wind[i]),V=Math.hypot(...va);
-  S.ias=V;S.rpm+=AV.jato?clamp(S.thr-S.rpm,-dt*AV.sp,dt*AV.sp*.7):(S.thr-S.rpm)*dt*AV.sp;S.trx=clamp((S.trx??1)+(S.trem?1:-1)*dt/(AV.jato?5:.01),0,1);S.fl+=clamp(S.flap/3-S.fl,-dt*.3,dt*.3);
+  S.ias=V;S.rpm+=AV.jato?clamp(S.thr-S.rpm,-dt*AV.sp,dt*AV.sp*.7):((emer.motor?Math.min(S.thr,.60+.05*Math.sin(t*9)*Math.sin(t*2.3)):S.thr)-S.rpm)*dt*AV.sp;S.trx=clamp((S.trx??1)+(S.trem?1:-1)*dt/(AV.jato?5:.01),0,emer.trem?Math.max(.42,Math.min(1,S.trx??1)):1);S.fl+=clamp((emer.flaps?1/3:S.flap/3)-S.fl,-dt*.3,dt*.3);
   const M=AV.M,solto=AV.jato&&S.gnd&&S.thr<.1&&game&&game.td,F=[0,-M*G,0],add=(d,k)=>{F[0]+=d[0]*k;F[1]+=d[1]*k;F[2]+=d[2]*k};
-  add(f,S.rpm*AV.T*clamp(1-V/AV.Tv,0,1)+AV.T0-(solto&&C.brake>.3?62000*clamp(V/40,0,1):0)); // o jato inverte o empuxo ao travar
+  add(f,S.rpm*AV.T*(AV.jato&&emer.motor?.52:1)*clamp(1-V/AV.Tv,0,1)+AV.T0-(solto&&C.brake>.3?62000*clamp(V/40,0,1):0)); // o jato inverte o empuxo ao travar
   let dP=0,dQ=0,dR=0;const qn=(V/AV.vr)**2,vn=V/AV.vr;
   if(V>2){
     const vf=dot(va,f),al=Math.atan2(-dot(va,u),vf),be=Math.asin(clamp(dot(va,r)/V,-1,1));
@@ -30,7 +31,7 @@ function step(dt){
     add(ld,q*cl/ln);add(va,-q*cd/V);add(r,-q*.55*be);
     S.stall=al>as-2.5*D&&!S.gnd&&V>8;
     let e=C.y,a=C.x,rd=C.r;
-    if(assist){
+    if(assist||ap.on){
       S.tt=clamp(S.tt+C.y*AV.rp*D*dt,-14*D,(S.gnd?11:19)*D);
       if(S.gnd&&C.y<.1)S.tt+=(0-S.tt)*dt*.9;
       if(al>12*D)S.tt=Math.min(S.tt,S.th-(al-12*D));
@@ -44,7 +45,8 @@ function step(dt){
     dQ+=qn*(AV.Ce*e-AV.Cm*(al-S.a0))-AV.dq*vn*S.Q-sl*1.2*AV.gu;
     dP+=qn*(AV.Cl*a*(1-sl*.6)-AV.Cb*be)-AV.dp*vn*S.P+sl*Math.sin(t*3)*.8*AV.gu;
     dR+=qn*(AV.Cn*rd+AV.Cv*be)-AV.dr*vn*S.R;
-    if(windK&&!S.gnd){const k=windK*.16*vn*AV.gu**1.5;dP+=k*Math.sin(t*2.7)*1.6;dQ+=k*Math.sin(t*2.1+2)*.6}
+    if(AV.jato&&emer.motor)dR-=S.rpm*.045;
+    if((windK||CL.tur)&&!S.gnd){const k=(windK+CL.tur*1.3)*.16*vn*AV.gu**1.5;dP+=k*Math.sin(t*2.7)*1.6;dQ+=k*Math.sin(t*2.1+2)*.6}
   }else{S.rd=clamp(C.r+(assist?C.x:0),-1,1);S.e=C.y;S.a=C.x}
   // trem de pouso: três molas com atrito
   const om=[0,1,2].map(i=>S.Q*r[i]-S.R*u[i]+S.P*f[i]);let hit=0;
@@ -55,7 +57,7 @@ function step(dt){
     const N=Math.max(0,w[3]*(d-vv[1]*AV.amo));
     const st=i==2?S.rd*lerp(28,2.5,clamp(V/22,0,1))*D:0,h=S.ps+st,fw=[Math.sin(h),0,-Math.cos(h)],sd=[Math.cos(h),0,Math.sin(h)];
     const grass=!onRwy(px,pz),vl=dot(vv,fw),vs=dot(vv,sd);
-    const mu=(grass?.09:.022)+(i<2?C.brake*(grass?.25:.42):0);
+    const mu=(grass?.09:.022)+(i<2?C.brake*(grass?.25:.42)*CL.atr:0);
     const FF=[0,N,0],a=-clamp(vl*2.27*M,-mu*N,mu*N),b=-clamp(vs*2.27*M,-.65*N,.65*N);
     for(let k=0;k<3;k++)FF[k]+=fw[k]*a+sd[k]*b;
     add(FF,1);const T=cross(arm,FF);

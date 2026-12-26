@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <title>Simulador Pista 36</title>
-<meta name="claude:search" content="Simulador de voo 3D no navegador, em português, para descolagem, pouso e circuito com um monomotor ou um jato, no aeroporto de Fortaleza ou numa ilha, de dia, ao pôr do sol ou à noite. A pessoa pilota por toque, rato ou teclado, escolhe o vento e recebe uma nota pelo pouso. Tem cabine em 3D com todos os comandos clicáveis no painel, linhas de ILS, radar de terreno, instrumentos digitais ou de ponteiros, análise do voo em gráficos, luzes PAPI e câmeras por fora e da torre. Flight simulator, landing game, jogo de avião.">
+<meta name="claude:search" content="Simulador de voo 3D no navegador, em português, para decolagem, pouso e circuito com um monomotor ou um jato, nos aeroportos de Fortaleza e do Recife ou numa ilha, de dia, ao pôr do sol ou à noite, com chuva, neblina ou temporal. Tem voo completo entre cidades, missões, emergências, piloto automático, torre com voz e replay do pouso. A pessoa pilota por toque, mouse ou teclado, escolhe o vento e recebe uma nota pelo pouso. Tem cabine em 3D com todos os comandos clicáveis no painel, linhas de ILS, radar de terreno, instrumentos digitais ou de ponteiros, análise do voo em gráficos, luzes PAPI e câmeras por fora e da torre. Flight simulator, landing game, jogo de avião.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="css/estilo.css">
@@ -19,20 +19,36 @@
   <section class="sheet" id="menu"><div class="card">
     <h1 id="tit">Fortaleza, pista 13</h1>
     <p id="sub">Aeroporto Pinto Martins, 2.755 m de pista real, com a cidade e o mar à esquerda.</p>
-    <div class="par"><fieldset><legend>Aeroporto</legend><div class="seg">
+    <div class="seg abas"><label><input type="radio" name="modo" value="livre" checked><span>Voo livre</span></label><label><input type="radio" name="modo" value="miss"><span>Missões</span></label></div>
+    <div id="miss" hidden><p id="tmis"></p><div id="lmis"></div></div>
+    <div id="livre">
+    <div class="par loc"><fieldset><legend>Aeroporto</legend><div class="seg">
       <label><input type="radio" name="loc" id="l1" value="for" checked><span>Fortaleza</span></label>
+      <label><input type="radio" name="loc" id="l3" value="rec"><span>Recife</span></label>
       <label><input type="radio" name="loc" id="l2" value="ilha"><span>Ilha</span></label></div></fieldset>
     <fieldset><legend>Avião</legend><div class="seg">
       <label><input type="radio" name="avi" id="a1" value="leve" checked><span>Hélice</span></label>
       <label><input type="radio" name="avi" id="a2" value="jato"><span>Jato</span></label></div></fieldset></div>
     <fieldset><legend>Exercício</legend><div class="seg">
-      <label><input type="radio" name="mis" id="m1" value="dec" checked><span>Descolagem</span></label>
+      <label><input type="radio" name="mis" id="m1" value="dec" checked><span>Decolagem</span></label>
       <label><input type="radio" name="mis" id="m2" value="pou"><span>Pouso</span></label>
-      <label><input type="radio" name="mis" id="m3" value="cir"><span>Circuito completo</span></label></div></fieldset>
+      <label><input type="radio" name="mis" id="m3" value="cir"><span>Circuito</span></label>
+      <label><input type="radio" name="mis" id="m4" value="via"><span>Voo completo</span></label></div></fieldset>
     <fieldset><legend>Vento</legend><div class="seg">
       <label><input type="radio" name="win" id="w1" value="0" checked><span>Calmo</span></label>
       <label><input type="radio" name="win" id="w2" value="1"><span>Lateral 8&nbsp;kt</span></label>
       <label><input type="radio" name="win" id="w3" value="2"><span>Rajadas 15&nbsp;kt</span></label></div></fieldset>
+    <fieldset><legend>Tempo</legend><div class="seg">
+      <label><input type="radio" name="cli" value="lim" checked><span>Aberto</span></label>
+      <label><input type="radio" name="cli" value="chu"><span>Chuva</span></label>
+      <label><input type="radio" name="cli" value="neb"><span>Neblina</span></label>
+      <label><input type="radio" name="cli" value="tem"><span>Temporal</span></label></div></fieldset>
+    <fieldset><legend>Emergência</legend><div class="seg">
+      <label><input type="radio" name="eme" value="nada" checked><span>Não</span></label>
+      <label><input type="radio" name="eme" value="motor"><span>Motor</span></label>
+      <label><input type="radio" name="eme" value="flaps"><span>Flaps</span></label>
+      <label><input type="radio" name="eme" value="trem"><span>Trem</span></label>
+      <label><input type="radio" name="eme" value="surp"><span>Surpresa</span></label></div></fieldset>
     <fieldset><legend>Hora</legend><div class="seg">
       <label><input type="radio" name="hor" id="h1" value="dia" checked><span>Dia</span></label>
       <label><input type="radio" name="hor" id="h2" value="por"><span>Pôr do sol</span></label>
@@ -46,15 +62,15 @@
     <label class="chk"><input type="checkbox" id="assist" checked>Assistência: o avião mantém a atitude quando solta o manche</label>
     <label class="chk"><input type="checkbox" id="inv">Inverter manche: empurrar para cima faz subir</label>
     <label class="chk"><input type="checkbox" id="lev">Gráficos leves, para aparelhos mais lentos</label>
-    <button class="go" id="start" disabled>A carregar o cenário…</button>
+    <button class="go" id="start" disabled>Carregando o cenário…</button></div>
     <details><summary>Comandos do teclado</summary><dl>
       <dt>Setas</dt><dd>Manche (↓ sobe o nariz)</dd><dt>W / S</dt><dd>Mais / menos potência</dd><dt>A / D</dt><dd>Leme</dd>
-      <dt>F / V</dt><dd>Baixar / recolher flaps</dd><dt>Espaço</dt><dd>Freios</dd><dt>Rato</dt><dd>Arraste o manche e a potência no painel; clique nos botões</dd><dt>Q / E</dt><dd>Olhar à esquerda / direita na cabine</dd><dt>G</dt><dd>Trem de pouso do jato</dd><dt>B</dt><dd>Ver o painel de perto</dd><dt>I</dt><dd>Digital ou ponteiros</dd><dt>Z / X</dt><dd>Alcance do radar</dd><dt>C, P, R</dt><dd>Câmera, pausa, recomeçar</dd></dl></details>
-    <p class="cred">Fortaleza: dados do mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>, ODbL. Casas e prédios são ilustrativos.</p>
+      <dt>F / V</dt><dd>Baixar / recolher flaps</dd><dt>Espaço</dt><dd>Freios</dd><dt>Mouse</dt><dd>Arraste o manche e a potência no painel; clique nos botões</dd><dt>Q / E</dt><dd>Olhar à esquerda / direita na cabine</dd><dt>G</dt><dd>Trem de pouso do jato</dd><dt>T</dt><dd>Piloto automático do jato</dd><dt>N</dt><dd>Avançar o cruzeiro no voo completo</dd><dt>B</dt><dd>Ver o painel de perto</dd><dt>I</dt><dd>Digital ou ponteiros</dd><dt>Z / X</dt><dd>Alcance do radar</dd><dt>C, P, R</dt><dd>Câmera, pausa, recomeçar</dd></dl></details>
+    <p class="cred">Fortaleza e Recife: dados do mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>, ODbL. Casas e prédios são ilustrativos.</p>
   </div></section>
   <section class="sheet" id="end" hidden><div class="card">
-    <h2 id="et"></h2><div id="score"></div><p id="em"></p><div id="rows"></div>
-    <button class="go" id="again">Repetir</button><button class="alt" id="anab">Analisar o voo</button><button class="alt" id="tomenu">Mudar exercício</button>
+    <h2 id="et"></h2><p id="est" hidden></p><div id="score"></div><p id="em"></p><div id="rows"></div>
+    <button class="go" id="prox" hidden>Próxima missão</button><button class="go" id="again">Repetir</button><button class="alt" id="rever">Rever o pouso</button><button class="alt" id="anab">Analisar o voo</button><button class="alt" id="tomenu">Mudar exercício</button>
   </div></section>
   <section class="sheet" id="ana" hidden><div>
     <header><h2>Análise do voo</h2><button id="anx">Voltar</button></header>
@@ -67,8 +83,10 @@
       <figure><figcaption>Altitude <small>ft, por segundos de voo</small></figcaption><canvas id="c4"></canvas></figure>
       <figure id="figmap"><figcaption>Percurso <small>amarelo é o seu voo, azul é a rota prevista</small></figcaption><canvas id="c5"></canvas></figure>
     </div></div></section>
+  <section id="rota" hidden><h2 id="rtit"></h2><canvas id="rmap"></canvas><div id="rtx"></div><p id="rmsg" role="status"></p></section>
+  <div id="rep" hidden><button id="rsai">Sair do replay</button></div>
   <section class="sheet" id="pause" hidden><div class="card">
-    <h2>Em pausa</h2><p>O avião espera por si.</p>
+    <h2>Em pausa</h2><p>O avião espera por você.</p>
     <button class="go" id="resume">Continuar</button><button class="alt" id="restart">Recomeçar</button><button class="alt" id="quit">Mudar exercício</button>
   </div></section>
 </main>
@@ -87,10 +105,14 @@
 <script src="js/fisica.js"></script>
 <script src="js/exercicios.js"></script>
 <script src="js/instrutor.js"></script>
+<script src="js/viagem.js"></script>
+<script src="js/radio.js"></script>
+<script src="js/emergencias.js"></script>
 <script src="dados/fortaleza.js"></script>
 <script src="js/luz.js"></script>
+<script src="js/clima.js"></script>
 <script src="js/cena.js"></script>
-<script src="js/fortaleza.js"></script>
+<script src="js/cidades.js"></script>
 <script src="js/aviao.js"></script>
 <script src="js/cabine.js"></script>
 <script src="js/cabine-jato.js"></script>
@@ -102,6 +124,8 @@
 <script src="js/navegacao.js"></script>
 <script src="js/analise.js"></script>
 <script src="js/som.js"></script>
+<script src="js/trafego.js"></script>
+<script src="js/replay.js"></script>
 <script src="js/comandos.js"></script>
 <script src="js/principal.js"></script>
 </body>

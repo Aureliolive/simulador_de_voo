@@ -2,7 +2,7 @@
 /* ---------- Portas, câmaras e desenho de cada quadro ---------- */
 function buildGates(){
   gates.forEach(g=>sc.remove(g));const G=GATES[mis];
-  gates=G.map((q,i)=>{const last=mis=='dec'||(mis=='cir'&&i<7),r=(last?48:26)*AV.gr,o=new THREE.Mesh(new THREE.TorusGeometry(r,(last?1.5:.8)*AV.gr,6,4),new THREE.MeshBasicMaterial({transparent:true,fog:false,depthWrite:false,toneMapped:false}));o.geometry.rotateZ(Math.PI/4);o.position.set(...q);const n=G[i+1]||[0,q[1],q[2]-100],b=G[i-1]||q;o.lookAt(q[0]+n[0]-b[0],q[1],q[2]+n[2]-b[2]);sc.add(o);return o});paintGates();
+  gates=G.map((q,i)=>{const last=mis=='dec'||(mis=='cir'&&i<7)||(mis=='via'&&!VIA.f),r=(last?48:26)*AV.gr,o=new THREE.Mesh(new THREE.TorusGeometry(r,(last?1.5:.8)*AV.gr,6,4),new THREE.MeshBasicMaterial({transparent:true,fog:false,depthWrite:false,toneMapped:false}));o.geometry.rotateZ(Math.PI/4);o.position.set(...q);const n=G[i+1]||[0,q[1],q[2]-100],b=G[i-1]||q;o.lookAt(q[0]+n[0]-b[0],q[1],q[2]+n[2]-b[2]);sc.add(o);return o});paintGates();
 }
 function paintGates(){gates.forEach((o,i)=>{o.visible=i>=gi&&i<gi+3;o.material.color.copy(K(i==gi?0xff4a2a:0xffffff));o.material.opacity=i==gi?.95:.4})}
 
@@ -34,6 +34,7 @@ function draw(dt){
   if(cam!=1||mode=='menu')cm.up.set(0,1,0);
   const inn=cam==1&&mode!='menu';parts.glass.visible=!inn;parts.body.forEach(o=>o.visible=!inn);parts.cowl.visible=inn;{const o=inn&&openTop;const j=!!AV.jato;parts.cabL.forEach(m=>m.visible=!j);parts.cabJ.forEach(m=>m.visible=j);parts.topJ.forEach(m=>m.visible=j&&!o);parts.roof.forEach(m=>m.visible=!o);parts.wing.forEach(m=>m.visible=!o)}parts.disc.material.opacity=inn?.22:.55;
   const descentra=c=>{const m=c.projectionMatrix.elements;m[8]=m[0]*desvio;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()};
+  if(mode=='replay'&&RP&&RP.q){[cp,lk,fov]=RP.q;desvio=0;cm.up.set(0,1,0)}
   if(cm.fov!=fov||cm.des!=desvio){cm.fov=fov;cm.des=desvio;cm.updateProjectionMatrix()}descentra(cm);
   cm.position.set(...cp);cm.lookAt(...lk);parts.sky.position.set(cp[0],0,cp[2]);
   sun.target.position.set(...p);sun.position.set(...p.map((v,i)=>v+SUN[i]*340));U.t.value+=dt;parts.bcn.visible=U.t.value%1.1<.12;
@@ -44,6 +45,7 @@ function draw(dt){
   const app=mode=='fly'&&mis!='dec'&&!S.gnd&&p[2]>-250&&Math.abs(p[0])<700;$('papi').hidden=!app;
   if(app)[...$('papi').querySelectorAll('i')].forEach((e,i)=>e.style.background=pa>lim[i]?'#fff':'#f0452a');
   const wv=Math.hypot(wind[0],wind[2]);sock.rotation.set(-lerp(75,8,clamp(wv/7,0,1))*D*1,Math.atan2(-wind[0],-wind[2]),0,'YXZ');
+  climaQuadro(dt||0,cp,inn);trafegoQuadro();papi.forEach(o=>o.visible=Math.hypot(cp[0]-o.position.x,cp[1]-o.position.y,cp[2]-o.position.z)<U.SK.value[8].x*2.4);
   R3.autoClear=true;R3.render(sc,cm);
   if(inn){
     {const g=parts.yk;if(g.lado){g.w.rotation.set(C.y*20*D,0,-C.x*20*D)}else{g.w.rotation.z=-C.x*50*D;g.position.z=g.z0+C.y*.05}const L=lay.thr;parts.lev.position.set(...noPainel(L[0]+L[2]/2,thrY()));parts.lev.scale.setScalar(L[2]/92)}dash();

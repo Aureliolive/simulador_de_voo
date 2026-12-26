@@ -3,7 +3,7 @@
 // amostra: [tempo, kt, ft, x, z, ft/min, potência, flaps, no chão]
 let AN=null;
 function anaOpen(){
-  const A=HI,g=game;if(A.length<4)return;let i0=0;if(mis=='cir')A.forEach((a,i)=>{if(Math.abs(a[3])>300||a[4]<-RL-50)i0=i});
+  const A=HI,g=game;if(A.length<4)return;let i0=0;if(mis=='cir'||mis=='via')A.forEach((a,i)=>{if(Math.abs(a[3])>300||a[4]<-RL-50)i0=i});
   AN={A,fin:mis=='dec'?A:A.slice(i0),i:A.length-1};const F=AN.fin,mean=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:0,dev=a=>a[2]-(a[4]+300)*Math.tan(3*D)*FT,ap=F.filter(a=>a[4]>0&&a[4]<2500&&!a[8]),M=[];
   if(mis=='dec'){const l=A.findIndex(a=>!a[8]&&a[2]>3),u=A.slice(Math.max(l,0));M.push(['Corrida no chão',l>0?`${Math.round(-40-A[l][4])} m`:'—'],['Maior desvio do eixo',nf(g.dev,1)+' m'],['Subida média',l>0?Math.round(mean(u.map(a=>a[5]))/10)*10+' ft/min':'—'],['Velocidade média na subida',l>0?Math.round(mean(u.map(a=>a[1])))+' kt':'—'])}
   else{const v=ap.map(a=>a[1]);M.push(['Desvio médio da rampa',ap.length?Math.round(mean(ap.map(a=>Math.abs(dev(a)))))+' ft':'—'],['Desvio médio do eixo',ap.length?nf(mean(ap.map(a=>Math.abs(a[3]))),1)+' m':'—'],['Velocidade na final',v.length?`${Math.round(Math.min(...v))} a ${Math.round(Math.max(...v))} kt`:'—'],['Descida média',ap.length?nf(Math.round(mean(ap.map(a=>a[5]))/10)*10)+' ft/min':'—'])}
