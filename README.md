@@ -56,7 +56,7 @@ Com rato ou toque, arraste o manche e a potência no próprio painel e clique no
 | `js/fortaleza.js` | Cenário de Fortaleza |
 | `dados/fortaleza.js` | Mapa de Fortaleza já convertido para metros |
 | `ferramentas/gerar_fortaleza.py` | Como esse mapa foi gerado |
-| `js/aviao.js` | Modelos dos dois aviões (casco por secções, asas por perfis, pintura no sombreador) e cabine compacta para telemóvel |
+| `js/aviao.js`, `js/cabine.js` | Modelos dos dois aviões (casco por secções, asas por perfis, pintura no sombreador) e cabine compacta para telemóvel |
 | `js/cabine-helice.js` | Cabine do avião a hélice: mostradores redondos, ecrã central e manches |
 | `js/cabine-jato.js` | Cabine do jato: seis ecrãs, faixa de comandos, motores e painel superior |
 | `js/painel.js` | Disposição do painel e comandos clicáveis |
