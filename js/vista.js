@@ -12,7 +12,7 @@ function draw(dt){
   plane.position.set(...p);plane.rotation.set(S.th,-S.ps,-S.ph);
   const spin=S.rpm*.8+.25;parts.prop.rotation.z-=spin*dt*55;parts.prop.visible=spin<.5;parts.disc.visible=spin>=.4||mode!='menu';
   if(parts.trem){parts.trem.visible=S.trx>.04;parts.trem.position.y=(1-(S.trx??1))*1.7}if(parts.fan)parts.fan.forEach(o=>o.rotation.z-=(.15+S.rpm)*dt*40);
-  parts.fl.forEach(o=>o.rotation.x=S.fl*32*D);parts.ai.forEach((o,i)=>o.rotation.x=(i?-1:1)*(S.a||0)*18*D);parts.el.rotation.x=-(S.e||0)*20*D;parts.ru.rotation.y=(S.rd||0)*22*D;
+  parts.fl.forEach(o=>o.rotation.x=S.fl*32*D);parts.ai.forEach((o,i)=>o.rotation.x=(i?-1:1)*(S.a||0)*18*D);parts.el.forEach(o=>o.rotation.x=-(S.e||0)*20*D);parts.ru.rotation.y=(S.rd||0)*22*D;
   let fov=w<h?68:58,cp,lk,desvio=0; // desvio: o olho sai do centro sem mudar o enquadramento
 
   if(mode=='menu'){const a=calm?.7:.7+performance.now()/22000;cp=[p[0]+Math.sin(a)*AV.menu[0],p[1]+AV.menu[1],p[2]+Math.cos(a)*AV.menu[0]];lk=[p[0],p[1]+(w<700?0:.6),p[2]]}
