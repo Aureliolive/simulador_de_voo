@@ -7,7 +7,7 @@ const SUN=[-.62,.44,.52].map((v,i,a)=>v/Math.hypot(...a)),K=x=>new THREE.Color(x
 const GL_SKY=`
 uniform vec3 SK[9];
 #define SUND SK[0]
-vec3 cinza(){return mix(SK[6],vec3(dot(SK[6],vec3(.3333))),.62)*.95;}
+vec3 cinza(){return mix(SK[6],vec3(dot(SK[6],vec3(.3333))),.62)*.95*(1.-.52*SK[8].z);}
 vec3 hazeC(vec3 d){float s=max(dot(d,SUND),0.);return mix(SK[1]+SK[2]*(.10+.75*pow(s,5.)),cinza(),SK[8].y);}
 vec3 skyC(vec3 d){float h=max(d.y,0.),s=max(dot(d,SUND),0.);
   vec3 c=mix(hazeC(d),SK[3],1.-exp(-h*mix(3.9,2.6,SK[4].x)));c+=SK[2]*1.8*(pow(s,24.)*.16+pow(s,220.)*.55);c=mix(c,cinza()*(.88+.22*h),SK[8].y);
