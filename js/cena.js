@@ -28,7 +28,7 @@ function noiseTex(){
     let lo=1e9,hi=-1e9;H.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});return H.map(v=>(v-lo)/(hi-lo))};
   const W=oct([6,13,27,53],1),F=oct([4,8,16,32,64,128],2),D2=oct([64,128],3),d=new Uint8Array(n*n*4);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i,dx=W[j*n+(i+1)%n]-W[j*n+(i+n-1)%n],dy=W[((j+1)%n)*n+i]-W[((j+n-1)%n)*n+i];d.set([dx,dy].map(v=>clamp(128+v*900,0,255)),k*4);d[k*4+2]=F[k]*255;d[k*4+3]=D2[k]*255}
-  const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;
+  const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=1;t.needsUpdate=true;return t;
 }
 const forest=(x,z,y)=>(y>300||y<6||(Math.abs(x-40)<240&&z<700&&z>-2300))?0:ss(.45,.54,fbm(x/260,z/260));
 const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
@@ -40,7 +40,7 @@ function patch(m,body,obj,ex){m.onBeforeCompile=s=>{Object.assign(s.uniforms,ex)
 /* Cada aeroporto é um grupo próprio, montado na primeira vez que é escolhido */
 const MUNDOS={},F={};let alvo=null,mundo=null,trees=[],puff,smoke=[];
 function buildScene(){
-  const T=THREE;chunks();R3=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});R3.setPixelRatio(PR=Math.min(devicePixelRatio||1,1.75));
+  const T=THREE;chunks();R3=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});QL.base=PR=pixels();R3.setPixelRatio(PR);
   R3.outputEncoding=T.sRGBEncoding;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=.95;R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;
   U.NT.value=noiseTex();
   sc=new T.Scene();sc.fog=new T.Fog(0xffffff,1,2);cm=new T.PerspectiveCamera(60,1,.5,26000);
@@ -56,7 +56,8 @@ function buildScene(){
       #include <tonemapping_fragment>
       #include <encodings_fragment>
       }`});
-  parts.sky=mesh(new T.SphereGeometry(20000,32,24),skyM);parts.sky.renderOrder=-1;ceuM=skyM;
+  parts.sky=mesh(new T.SphereGeometry(20000,32,24),skyM);parts.sky.renderOrder=1; // depois do que é opaco: só pinta o que ficou à mostra
+ ceuM=skyM;
   U.SK.value[4].set(0,1,1);U.SK.value[8].set(12500,0,0);{const es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(50,32,24),skyM));parts.env=new T.PMREMGenerator(R3).fromScene(es,0,.1,100).texture}
   const Sd=(c,r=.5,me=0,o={})=>new T.MeshStandardMaterial({color:K(c),roughness:r,metalness:me,envMap:parts.env,...o});
   // mar
@@ -85,7 +86,7 @@ function buildScene(){
       #include <encodings_fragment>
       }`}));cl.frustumCulled=false;cl.renderOrder=5;parts.nuvens=cl;
   for(let i=0;i<10;i++){const s=new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false,fog:false,color:0xd8d8d4}));s.visible=false;s.life=0;sc.add(s);smoke.push(s)}
-  buildPlane(L,mesh,box,Sd);buildJato(L,mesh,box,Sd);buildClima();usarAviao('leve');mudarHora('dia');
+  buildPlane(L,mesh,box,Sd);buildJato(L,mesh,box,Sd);buildClima();preparaSombras();usarAviao('leve');mudarHora('dia');
   Object.assign(F,{L,mesh,box,Sd});ferramentas();
 }
 let LEVE=matchMedia('(pointer:coarse)').matches;
@@ -94,7 +95,7 @@ function abrirMundo(k){
   const larga=q=>{const W=MUNDOS[q];if(!W)return;W.g.traverse(o=>{o.geometry&&o.geometry.dispose()});(W.tex||[]).forEach(t=>t.dispose());sc.remove(W.g);delete MUNDOS[q]};
   if(M&&M.leve!==LEVE){larga(k);M=null}if(CID[k])for(const q in MUNDOS)if(CID[q]&&q!=k)larga(q); // só uma cidade de cada vez na memória
   if(!M){M=MUNDOS[k]={leve:LEVE,g:new THREE.Group(),papi:[],trees:[],blocos:[]};sc.add(M.g);alvo=M.g;pista(M);luzesPista();(cidade?mundoCidade:mundoIlha)(M);alvo=null}
-  mundo=M;M.g.visible=true;papi=M.papi;sock=M.sock;trees=M.trees;U.HT.value=M.HT;U.HB.value=new THREE.Vector4(...M.HB);noturno();
+  mundo=M;M.g.visible=true;if(!M.ord){M.ord=1;M.blocos.forEach(o=>{o.renderOrder=-2;if(o.longe)o.longe.renderOrder=-2})}papi=M.papi;sock=M.sock;trees=M.trees;U.HT.value=M.HT;U.HB.value=new THREE.Vector4(...M.HB);noturno();
 }
 function ferramentas(){ // materiais e modelos comuns a todos os aeroportos
   const T=THREE,{L}=F;let solo;F.solo=()=>{if(solo)return solo;
@@ -123,10 +124,11 @@ function ferramentas(){ // materiais e modelos comuns a todos os aeroportos
   const cone=(r,h,y,s)=>{const g=new T.ConeGeometry(r,h,8,1,true);g.translate(0,y,0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.82+.36*hash(Math.round(p.getX(i)*9)+s,Math.round(p.getZ(i)*9));p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}return[g,(x,yy)=>{const v=.45+.75*clamp((yy-(y-h/2))/h,0,1);return[v,v,v]}]};
   const trunk=(r,h)=>{const g=new T.CylinderGeometry(r*.7,r,h,5,1,true);g.translate(0,h/2,0);return[g,()=>[1.6,.75,.6]]};
   const conif=join([trunk(.45,3.5),cone(3.9,6,5,1),cone(3.1,5,8,2),cone(2.2,4.4,11,3),cone(1.2,3.6,13.6,4)]);
-  const blob=(r,x,y,z,s)=>{const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=r*(.8+.4*hash(Math.round(a*20)+s,Math.round(b*20+c*7)));p.setXYZ(i,x+a*k,y+b*k*.85,z+c*k)}
+  const blob=(r,x,y,z,s,det=1)=>{const g=new T.IcosahedronGeometry(1,det),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=r*(.8+.4*hash(Math.round(a*20)+s,Math.round(b*20+c*7)));p.setXYZ(i,x+a*k,y+b*k*.85,z+c*k)}
     const n=g.attributes.normal;for(let i=0;i<n.count;i++){const v=new T.Vector3(p.getX(i)-x,p.getY(i)-y,p.getZ(i)-z).normalize();n.setXYZ(i,v.x,v.y,v.z)}return[g,(a,b,c)=>{const v=clamp(.35+(b-3)/9+.25*hash(Math.round(a*5),Math.round(c*5)),.35,1.3);return[v,v,v]}]};
   const leafy=join([trunk(.5,5),blob(3.6,0,7,0,1),blob(2.6,2.3,6,1,2),blob(2.5,-1.8,6.4,-1.6,3)]);
-  Object.assign(F,{inst,join,cone,trunk,blob,conif,leafy});
+  const conifL=join([cone(3.6,8,6,1),cone(2.2,7,11.5,3)].map(([g,c])=>[g,c])),leafyL=join([trunk(.6,5),blob(3.7,0,7,0,1,0),blob(2.8,1,6.2,-.4,2,0)]);
+  Object.assign(F,{inst,join,cone,trunk,blob,conif,leafy,conifL,leafyL});
 }
 function pista(M){
   const T=THREE,{L,mesh}=F;
@@ -181,8 +183,9 @@ function mundoIlha(M){
   mesh(box(7,5,14),wh,97,EL+2.5,-500);mesh(box(7.1,1.6,13),gl,97,EL+3,-500);
   mesh(new T.CylinderGeometry(2.3,3,18,16),wh,92,EL+9,-480);mesh(new T.CylinderGeometry(4.9,3.8,3.4,10),gl,92,EL+20,-480);mesh(new T.CylinderGeometry(5.5,5.3,.6,10),wh,92,EL+22,-480);mesh(new T.CylinderGeometry(4,4.3,.5,10),wh,92,EL+18.1,-480);mesh(new T.CylinderGeometry(.06,.06,5,5),rd,92,EL+24.6,-480);
   const A=[],B=[];for(let i=0;i<60000&&A.length+B.length<5600;i++){const x=-1600+hash(i,11)*4400,z=-2750+hash(i,12)*3500,y=ground(x,z);if(hash(i,14)>forest(x,z,y)+.012*(y>6&&y<200&&!(Math.abs(x-40)<240&&z<700&&z>-2300)))continue;(hash(i,15)<ss(20,150,y)*.75+.18?A:B).push([x,y-.4,z,.65+hash(i,13)*.75])}
-  const cc=new T.Color();for(const [g,l,h,s] of [[conif,A,.33,.34],[leafy,B,.25,.42]]){const o=inst(g,new T.MeshLambertMaterial({vertexColors:true}),l,(d,e)=>{d.position.set(e[0],e[1],e[2]);d.scale.set(e[3],e[3]*(.85+hash(e[0],e[2])*.35),e[3]);d.rotation.y=e[3]*40});
-    l.forEach((e,i)=>{cc.setHSL(h+(hash(e[0],1)-.5)*.07,s+hash(e[2],2)*.12,.095+hash(e[2],1)*.055);o.setColorAt(i,cc)});M.trees.push(o)}
+  const cc=new T.Color();for(const [g,gl,l0,h,s] of [[conif,F.conifL,A,.33,.34],[leafy,F.leafyL,B,.25,.42]]){const mt=new T.MeshLambertMaterial({vertexColors:true}),gr={};l0.forEach(e=>{const k=Math.floor(e[0]/600)+','+Math.floor(e[2]/600);(gr[k]=gr[k]||[]).push(e)});
+    for(const k in gr){const l=gr[k],o=inst(g,mt,l,(d,e)=>{d.position.set(e[0],e[1],e[2]);d.scale.set(e[3],e[3]*(.85+hash(e[0],e[2])*.35),e[3]);d.rotation.y=e[3]*40});
+      l.forEach((e,i)=>{cc.setHSL(h+(hash(e[0],1)-.5)*.07,s+hash(e[2],2)*.12,.095+hash(e[2],1)*.055);o.setColorAt(i,cc)});[o.cx,o.cz]=k.split(',').map(q=>(+q+.5)*600);const ys=l.map(e=>e[1]);o.cy=(Math.min(...ys)+Math.max(...ys))/2;o.raio=430+(Math.max(...ys)-Math.min(...ys))/2;comLonge(o,gl,480);M.trees.push(o);M.blocos.push(o)}}M.alc=9000;
   // aldeia
   const ho=[];for(let i=0;i<900&&ho.length<130;i++){const x=-880+hash(i,21)*600,z=-1500+hash(i,22)*1000,y=ground(x,z);if(y>5&&forest(x,z,y)<.3)ho.push([x,y,z,.75+hash(i,23)*.5])}
   const fac=canvas(128,64,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#00000018';c.fillRect(0,h-8,w,8);for(let i=0;i<4;i++){c.fillStyle='#33434a';c.fillRect(12+i*30,18,13,18);c.fillStyle='#7a5a44';if(i==1)c.fillRect(42,18,13,42);c.fillStyle='#ffffff90';c.fillRect(12+i*30+6,18,1.5,18)}});

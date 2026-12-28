@@ -71,7 +71,7 @@ const save=()=>MISSAO<0&&store.set('cfg',{mis:val('mis'),win:val('win'),as:$('as
 const local=()=>{$('tit').textContent=LOC.titulo;$('sub').textContent=LOC.texto};
 // a troca de aeroporto demora um instante: mostra o aviso antes de montar o cenário
 const refaz=()=>{mis='dec';reset();gates.forEach(g=>g.visible=false)};
-const fino=()=>{LEVE=$('lev').checked;PR=Math.min(devicePixelRatio||1,LEVE?1:1.75);R3.setPixelRatio(PR);draw.w=0};
+const fino=()=>{LEVE=$('lev').checked;qualidadeZera()};
 let vez=0; // só o último pedido de cenário conta
 function preparar_(cb){
   const b=$('start'),k=val('loc'),n=++vez,ms=document.querySelectorAll('#lmis button');b.disabled=true;b.textContent='Montando o cenário…';ms.forEach(q=>q.style.pointerEvents='none');

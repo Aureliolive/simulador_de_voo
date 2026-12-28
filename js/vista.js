@@ -40,17 +40,20 @@ function draw(dt){
   sun.target.position.set(...p);sun.position.set(...p.map((v,i)=>v+SUN[i]*340));U.t.value+=dt;parts.bcn.visible=U.t.value%1.1<.12;
   for(const s of smoke)if(s.life>0){s.life-=dt;const k=1-s.life/1.6;s.visible=s.life>0;s.scale.setScalar(.6+k*4.5);s.position.x+=wind[0]*dt;s.position.y+=dt*.7;s.position.z+=wind[2]*dt+S.v[2]*.12*dt;s.material.opacity=.5*(1-k)}
   const an=Math.atan2(cp[1]-EL-.8,Math.max(1,cp[2]+300))/D,pa=Math.atan2(p[1]-EL-AV.h+.07,Math.max(1,p[2]+300))/D,lim=[3.5,3.17,2.83,2.5];
-  farol.visible=true;{const n=AV.jato?-12:-2.3;farol.position.set(...p.map((v,i)=>v+f[i]*-n));farol.target.position.set(...p.map((v,i)=>v+f[i]*140-u[i]*(AV.jato?11:9)))}luzU.esc.value=draw.h*PR/(2*Math.tan(fov/2*D));
+  farol.visible=HORA=='noite';{const n=AV.jato?-12:-2.3;farol.position.set(...p.map((v,i)=>v+f[i]*-n));farol.target.position.set(...p.map((v,i)=>v+f[i]*140-u[i]*(AV.jato?11:9)))}luzU.esc.value=draw.h*PR/(2*Math.tan(fov/2*D));
   papi.forEach((o,i)=>{o.material.color.copy(K(an>lim[i]?0xffffff:0xff1c10));o.scale.setScalar(Math.max(1,Math.hypot(cp[0]-o.position.x,cp[2]+300)/330))});
   const app=mode=='fly'&&mis!='dec'&&!S.gnd&&p[2]>-250&&Math.abs(p[0])<700;$('papi').hidden=!app;
   if(app)[...$('papi').querySelectorAll('i')].forEach((e,i)=>e.style.background=pa>lim[i]?'#fff':'#f0452a');
   const wv=Math.hypot(wind[0],wind[2]);sock.rotation.set(-lerp(75,8,clamp(wv/7,0,1))*D*1,Math.atan2(-wind[0],-wind[2]),0,'YXZ');
   climaQuadro(dt||0,cp,inn);trafegoQuadro();papi.forEach(o=>o.visible=Math.hypot(cp[0]-o.position.x,cp[1]-o.position.y,cp[2]-o.position.z)<U.SK.value[8].x*2.4);
-  R3.autoClear=true;R3.render(sc,cm);
+  blocos();sombras(inn);
   if(inn){
     {const g=parts.yk;if(g.lado){g.w.rotation.set(C.y*20*D,0,-C.x*20*D)}else{g.w.rotation.z=-C.x*50*D;g.position.z=g.z0+C.y*.05}const L=lay.thr;parts.lev.position.set(...noPainel(L[0]+L[2]/2,thrY()));parts.lev.scale.setScalar(L[2]/92)}dash();
     cabCm.fov=cm.fov;cabCm.aspect=cm.aspect;cabCm.updateProjectionMatrix();descentra(cabCm);cabCm.position.set(...EYE);const q=look.q;cabCm.lookAt(EYE[0]+q[0],EYE[1]+q[1],EYE[2]-q[2]);
     cabSun.position.set(...SUN).multiplyScalar(4).applyQuaternion(plane.quaternion.clone().invert()).add(cabSun.target.position);
-    R3.autoClear=false;R3.clearDepth();R3.render(cabSc,cabCm);R3.autoClear=true;
-  }
+    // cabine primeiro, mundo depois e, por fim, os pingos no vidro
+    R3.autoClear=true;profundidade(0,.02);cabCm.layers.set(0);R3.render(cabSc,cabCm);R3.autoClear=false;profundidade(.02,1);R3.render(sc,cm);
+    if(CH.vidro.visible){profundidade(0,.02);cabCm.layers.set(1);R3.render(cabSc,cabCm);cabCm.layers.set(0)}
+    profundidade(0,1);R3.autoClear=true;
+  }else{R3.autoClear=true;R3.render(sc,cm)}
 }

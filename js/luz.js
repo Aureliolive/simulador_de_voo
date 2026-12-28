@@ -19,7 +19,7 @@ function mudarHora(k){
   for(const w of [sc,cabSc])w.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial&&m.envMap)m.envMap=env});if(envA)envA.dispose();parts.env=envA=env;pm.dispose();
   if(mundo)noturno();dashN=0;
 }
-function noturno(){const v=U.SK.value[4].x;(mundo.vid||[]).forEach(m=>{m.emissive.set(0xffd9a0);m.emissiveIntensity=v*.55});mundo.g.traverse(o=>{if(o.isPoints)o.visible=v>0;const m=o.material;if(m&&m.isMeshStandardMaterial&&m.envMap&&m.envMap!==parts.env)m.envMap=parts.env})}
+function noturno(){const v=U.SK.value[4].x;if(mundo.solos){const [l,d,n]=mundo.solos;l.forEach(o=>o.material=v>.5?n:d)}(mundo.vid||[]).forEach(m=>{m.emissive.set(0xffd9a0);m.emissiveIntensity=v*.55});mundo.g.traverse(o=>{if(o.isPoints)o.visible=v>0;const m=o.material;if(m&&m.isMeshStandardMaterial&&m.envMap&&m.envMap!==parts.env)m.envMap=parts.env})}
 /* pontos de luz com brilho: lista de [x, y, z, cor, tamanho em metros] */
 function luzes(l){
   const n=l.length,p=new Float32Array(n*3),c=new Float32Array(n*3),t=new Float32Array(n),cs={};l.forEach((q,i)=>{p.set(q.slice(0,3),i*3);const k=cs[q[3]]||(cs[q[3]]=K(q[3]));k.toArray(c,i*3);t[i]=q[4]});

@@ -99,3 +99,4 @@ O relevo é aproximado, sem levantamento. Casas, prédios, árvores e aviões es
 - **Clima**: chuva, neblina e temporal (`js/clima.js`).
 - **Piloto automático do jato**, torre e avisos falados com a voz do navegador (`js/radio.js`). Tecla T.
 - **Emergências** e **missões** com estrelas (`js/emergencias.js`), **tráfego** (`js/trafego.js`) e **replay** (`js/replay.js`).
+- **Desempenho** (`js/desempenho.js`): só desenha o que a câmera vê, usa formas simples ao longe e ajusta a resolução sozinho.

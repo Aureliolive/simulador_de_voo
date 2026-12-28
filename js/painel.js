@@ -14,7 +14,7 @@ const LAY={
 };
 let openTop=false,lay=null,dashS=1,msg=['',0],rng=1;const RNG=[1,2,4];
 function dashFit(k,s){
-  dashS=clamp(s,.3,1.1);if(lay===LAY[k])return;lay=LAY[k];const H=lay.H,W=lay.W||1080,J=!!lay.g;dashC.width=W*lay.q;dashC.height=H*lay.q;dashT.dispose();dashN=0;
+  dashS=clamp(s,.3,1.1);{const L=LAY[k];L.q0=L.q0||L.q;const q=clamp(Math.ceil(s*QL.base*1.12/.15)*.15,.6,L.q0);if(q!=L.q){L.q=q;L.bg=null;if(lay===L)lay=null}}if(lay===LAY[k])return;lay=LAY[k];const H=lay.H,W=lay.W||1080,J=!!lay.g;dashC.width=W*lay.q;dashC.height=H*lay.q;dashT.dispose();dashN=0;
   parts.dash.scale.set(W/1080,H/440,1);parts.dash.position.set(0,(lay.top??.415)-H/2000,lay.z??-.605);
   parts.cabPeq.visible=!J;for(const n of ['cabGrande','cabHel'])parts[n].visible=lay.g==n;const al=lay.alav||'levP';for(const n of ['levP','levJ'])parts[n].visible=n==al;parts.lev=parts[al];parts.yk=parts[lay.mao||'ykP'];
   if(J){parts.yk.z0=parts.yk.position.z;return}
@@ -53,8 +53,9 @@ function button(c,id,[x,y,w,h]){
 }
 const botoes=()=>AV.jato&&lay!==LAY.jato?lay.btn.map(([id,r])=>[id==(lay===LAY.wide?'rm':'rp')?'gear':id=='snd'?'ap':id,r]):lay.btn; // no jato, um botão do radar passa a trem
 const thrY=()=>{const [,y,,h]=lay.thr;return y+h*.12+(1-S.thr)*h*.62};
+let dashQ=0;
 function dash(){
-  if(!lay||dashN++%3)return;const c=dashC.getContext('2d'),L=lay;c.setTransform(1,0,0,1,0,0);if(L.rel)c.clearRect(0,0,dashC.width,dashC.height);c.drawImage(L.bg||(L.bg=face0(L)),0,0);c.setTransform(L.q,0,0,L.q,0,0);
+  {const t=performance.now();if(!lay||dashN&&t-dashQ<66)return;dashN=1;dashQ=t}const c=dashC.getContext('2d'),L=lay;c.setTransform(1,0,0,1,0,0);if(L.rel)c.clearRect(0,0,dashC.width,dashC.height);c.drawImage(L.bg||(L.bg=face0(L)),0,0);c.setTransform(L.q,0,0,L.q,0,0);
   const nt=HORA=='noite';if(nt){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(3,5,7,.80)';c.fillRect(0,0,L.W||1080,L.H);c.globalCompositeOperation='source-over'}parts.dash.material.emissiveIntensity=nt?.72:.95;
   const put=(k,f)=>L[k]&&scr(c,L[k][0],L[k][1],f,L[k][2],L[k][3]);
   if(L.rel){relogios(c,L);put('pfd',dig?pfd:radar);put('mfd',dig?radar:ilsBox)}else{put('pfd',dig?pfd:gauges);put('mfd',radar)}put('cdi',ilsBox);put('mot',motores);if(L.mot)fcu();

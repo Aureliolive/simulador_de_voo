@@ -1,8 +1,8 @@
 'use strict';
 /* ---------- Tráfego: outros aviões na pista, no ar e no radar ---------- */
-let TF=[];
+let TF=[],matL_=null;const matLonge=()=>matL_||(matL_=new THREE.MeshPhongMaterial({vertexColors:true,shininess:60,specular:0x333333}));
 function trafegoZera(){
-  TF.forEach(a=>sc.remove(a.g));TF=[];if(mode!='fly'||!cidade&&mis!='cir')return;const novo=(f,t)=>{const g=AVM[cidade?'jato':'leve'].g.clone();g.visible=true;g.rotation.order='YXZ';g.traverse(o=>{o.visible=true;o.castShadow=false;if(!cidade&&o.material&&o.material.opacity<.5&&o.material.map)o.visible=false});sc.add(g);const a={g,f,p:[0,-999,0],ar:false,trem:g.children.find(o=>o.type=='Group'&&o.children.length>12&&t)};TF.push(a);return a};
+  TF.forEach(a=>{sc.remove(a.g);a.lg&&sc.remove(a.lg)});TF=[];if(mode!='fly'||!cidade&&mis!='cir')return;const novo=(f,t)=>{const g=AVM[cidade?'jato':'leve'].g.clone();g.visible=true;g.rotation.order='YXZ';g.traverse(o=>{o.visible=true;o.castShadow=false;if(!cidade&&o.material&&o.material.opacity<.5&&o.material.map)o.visible=false});sc.add(g);const lg=cidade&&F.jatoLonge?new THREE.Mesh(F.jatoLonge,matLonge()):null;if(lg){lg.rotation.order='YXZ';sc.add(lg)}const a={g,lg,f,p:[0,-999,0],ar:false,trem:g.children.find(o=>o.type=='Group'&&o.children.length>12&&t)};TF.push(a);return a};
   const y0=EL+3.45,che=mis=='pou'||mis=='via'&&VIA.f==1;
   if(cidade){
     if(!che)novo(t=>{ // decola à sua frente
@@ -14,7 +14,7 @@ function trafegoZera(){
   }else novo(t=>{const a=t*.035;return[-1300+Math.cos(a)*900,EL+330,-900+Math.sin(a)*900,Math.PI+a-0,0,.32]});
 }
 function trafegoQuadro(){
-  for(const a of TF){const q=a.f(S.t);a.on=!!q;a.g.visible=a.on&&mode!='menu';if(!q)continue;a.p=q.slice(0,3);a.ar=q[1]>EL+12;a.g.position.set(q[0],q[1],q[2]);a.g.rotation.set(q[4],-q[3],-q[5]);if(cidade){const t=a.trem||(a.trem=a.g.children.find(o=>o.type=='Group'&&o.children.length>12));if(t)t.visible=q[1]<EL+260}}
+  for(const a of TF){const q=a.f(S.t);a.on=!!q;a.g.visible=a.on&&mode!='menu';if(!q){if(a.lg)a.lg.visible=false;continue}a.p=q.slice(0,3);a.ar=q[1]>EL+12;a.g.position.set(q[0],q[1],q[2]);a.g.rotation.set(q[4],-q[3],-q[5]);if(a.lg){const d=cm.position.distanceTo(a.g.position)*Math.tan(cm.fov/2*D);if(d>260)a.g.visible=false;a.lg.visible=mode!='menu'&&d>260&&d<4500;a.lg.position.set(q[0],q[1]-3.45,q[2]);a.lg.rotation.copy(a.g.rotation)}if(cidade){const t=a.trem||(a.trem=a.g.children.find(o=>o.type=='Group'&&o.children.length>12));if(t)t.visible=q[1]<EL+260}}
 }
 function trafegoPasso(){ // cinco vezes por segundo
   if(!game.air)return;for(const a of TF)if(a.on){const d=Math.hypot(a.p[0]-S.p[0],a.p[2]-S.p[2]),v=Math.abs(a.p[1]-S.p[1]);if(a.ar&&!S.gnd&&d<1100&&v<110){aviso('tra','tráfego, tráfego',14);S.traf=S.t}if(d<(AV.jato?26:18)&&v<6)crash('Colisão com outro avião.')}
