@@ -2,6 +2,11 @@
 
 Simulador de decolagem e pouso em 3D que roda no navegador, sem instalação. Um monomotor a hélice ou um jato bimotor, em dois aeroportos: Fortaleza (Pinto Martins, pista 13) e uma ilha imaginária.
 
+
+## Jogar pelo GitHub
+
+O jogo é uma página estática e funciona no GitHub Pages. Em **Settings → Pages**, escolha **Deploy from a branch**, depois `main` e `/ (root)`, e salve. O endereço fica https://aureliolive.github.io/simulador_de_voo/ e se atualiza a cada envio para `main`.
+
 ## Rodar
 
 Abra `index.html` no navegador, ou sirva a pasta:
@@ -99,4 +104,5 @@ O relevo é aproximado, sem levantamento. Casas, prédios, árvores e aviões es
 - **Clima**: chuva, neblina e temporal (`js/clima.js`).
 - **Piloto automático do jato**, torre e avisos falados com a voz do navegador (`js/radio.js`). Tecla T.
 - **Emergências** e **missões** com estrelas (`js/emergencias.js`), **tráfego** (`js/trafego.js`) e **replay** (`js/replay.js`).
+- **Monomotor digital**: treinador de 180 HP com duas telas, mostradores de reserva e piloto automático (`js/cabine-digital.js`). Desenho próprio, sem marcas.
 - **Desempenho** (`js/desempenho.js`): só desenha o que a câmera vê, usa formas simples ao longe e ajusta a resolução sozinho.

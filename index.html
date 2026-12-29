@@ -29,6 +29,7 @@
       <label><input type="radio" name="loc" id="l2" value="ilha"><span>Ilha</span></label></div></fieldset>
     <fieldset><legend>Avião</legend><div class="seg">
       <label><input type="radio" name="avi" id="a1" value="leve" checked><span>Hélice</span></label>
+      <label><input type="radio" name="avi" id="a3" value="digital"><span>Digital</span></label>
       <label><input type="radio" name="avi" id="a2" value="jato"><span>Jato</span></label></div></fieldset></div>
     <fieldset><legend>Exercício</legend><div class="seg">
       <label><input type="radio" name="mis" id="m1" value="dec" checked><span>Decolagem</span></label>
@@ -66,7 +67,7 @@
     <button class="go" id="start" disabled>Carregando o cenário…</button></div>
     <details><summary>Comandos do teclado</summary><dl>
       <dt>Setas</dt><dd>Manche (↓ sobe o nariz)</dd><dt>W / S</dt><dd>Mais / menos potência</dd><dt>A / D</dt><dd>Leme</dd>
-      <dt>F / V</dt><dd>Baixar / recolher flaps</dd><dt>Espaço</dt><dd>Freios</dd><dt>Mouse</dt><dd>Arraste o manche e a potência no painel; clique nos botões</dd><dt>Q / E</dt><dd>Olhar à esquerda / direita na cabine</dd><dt>G</dt><dd>Trem de pouso do jato</dd><dt>T</dt><dd>Piloto automático do jato</dd><dt>N</dt><dd>Avançar o cruzeiro no voo completo</dd><dt>B</dt><dd>Ver o painel de perto</dd><dt>I</dt><dd>Digital ou ponteiros</dd><dt>Z / X</dt><dd>Alcance do radar</dd><dt>C, P, R</dt><dd>Câmera, pausa, recomeçar</dd></dl></details>
+      <dt>F / V</dt><dd>Baixar / recolher flaps</dd><dt>Espaço</dt><dd>Freios</dd><dt>Mouse</dt><dd>Arraste o manche e a potência no painel; clique nos botões</dd><dt>Q / E</dt><dd>Olhar à esquerda / direita na cabine</dd><dt>G</dt><dd>Trem de pouso do jato</dd><dt>T</dt><dd>Piloto automático (Digital e jato)</dd><dt>N</dt><dd>Avançar o cruzeiro no voo completo</dd><dt>B</dt><dd>Ver o painel de perto</dd><dt>I</dt><dd>Digital ou ponteiros</dd><dt>Z / X</dt><dd>Alcance do radar</dd><dt>C, P, R</dt><dd>Câmera, pausa, recomeçar</dd></dl></details>
     <p class="cred">Fortaleza e Recife: dados do mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>, ODbL. Casas e prédios são ilustrativos.</p>
   </div></section>
   <section class="sheet" id="end" hidden><div class="card">
@@ -119,6 +120,7 @@
 <script src="js/cabine.js"></script>
 <script src="js/cabine-jato.js"></script>
 <script src="js/cabine-helice.js"></script>
+<script src="js/cabine-digital.js"></script>
 <script src="js/painel.js"></script>
 <script src="js/vista.js"></script>
 <script src="js/ponteiros.js"></script>

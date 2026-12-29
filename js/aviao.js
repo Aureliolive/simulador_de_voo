@@ -62,13 +62,13 @@ const VL={ // vidros do avião a hélice, em (z,y): distância negativa = vidro
 `};
 function luzinha(mesh,c,x,y,z,r,p){return mesh(new THREE.SphereGeometry(r,10,8),new THREE.MeshBasicMaterial({color:K(c),toneMapped:false,fog:false}),x,y,z,p)}
 /* ---------- Monomotor de asa alta ---------- */
-function buildPlane(L,mesh,box,Sd){
-  const T=THREE;plane=new T.Group();plane.rotation.order='YXZ';sc.add(plane);const g0=plane,add=(g,m,x=0,y=0,z=0,p=g0)=>mesh(g,m,x,y,z,p);
-  const dk=Sd(0x17191b,.8),pn=Sd(0x141516,.92),met=Sd(0xc4c9cc,.24,1),est=Sd(0x8a5a3a,.75),bege=Sd(0x9a9284,.85),LT={value:letreiro('SIM-36',512,128)};
+function buildPlane(L,mesh,box,Sd,k='leve'){ // k: leve ou digital, com pintura, hélice e rodas próprias
+  const T=THREE,dg=k=='digital',c1=dg?'vec3(.030,.034,.040)':'vec3(.010,.030,.095)',c2=dg?'vec3(.72,.16,.012)':'vec3(.55,.018,.012)';plane=new T.Group();plane.rotation.order='YXZ';sc.add(plane);const g0=plane,add=(g,m,x=0,y=0,z=0,p=g0)=>mesh(g,m,x,y,z,p);
+  const dk=Sd(0x17191b,.8),pn=Sd(0x141516,.92),met=Sd(0xc4c9cc,.24,1),est=Sd(dg?0xb79c74:0x8a5a3a,.75),bege=Sd(0x9a9284,.85),LT={value:letreiro(dg?'SIM-72':'SIM-36',512,128)};
   const tinta=v=>{const m=tinge(Sd(0xd9d8d3,.24,0,{envMapIntensity:.55,side:v?T.DoubleSide:T.FrontSide}),`
     float D0=${v?'vidros(P)':'1.'};if(D0<-.004)discard;
-    float s=smoothstep(-.6,4.6,P.z),yb=-.20+.60*s*s*(3.-2.*s)-.05*smoothstep(-1.2,-2.4,P.z),e=P.y-yb;
-    e=smx(e,-1.,.01);e=min(e,(P.z+2.27-.10*P.y)*1.);C=mix(C,vec3(.55,.018,.012),dn(abs(e-.065)-.018));C=mix(C,vec3(.010,.030,.095),dn(e));
+    float s=smoothstep(-.6,4.6,P.z),yb=-.20+.60*s*s*(3.-2.*s)-.05*smoothstep(-1.2,-2.4,P.z),e=${dg?'1.55+.55*P.y-P.z':'P.y-yb'};
+    e=smx(e,-1.,.01);e=min(e,(P.z+2.27-.10*P.y)*1.);C=mix(C,${c2},dn(abs(e-.065)-.018));C=mix(C,${c1},dn(e));
     {vec2 u=vec2((P.x>0.?-1.:1.)*(P.z-2.36)/1.02+.5,(P.y+.005)/.225+.5);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.&&X>.1)C=mix(C,vec3(.80),texture2D(LT,u).r);}
     float l=0.;l=max(l,tr(P.z+1.07,.004));l=max(l,tr(P.z-1.62,.003)*.7);l=max(l,tr(P.z-2.95,.003)*.7);l=max(l,tr(P.z-3.9,.003)*.7);
     if(X>.3){l=max(l,tr(qd(P.zy,vec2(-.86,-.36),vec2(.44,-.36),vec2(.44,.85),vec2(-.20,.85),.10),.0045));if(P.z<-1.07)l=max(l,tr(P.y+.02,.003)*.8);l=max(l,dn(bx(P.zy,vec2(.30,.20),vec2(.055,.012),.01)));}
@@ -84,15 +84,15 @@ function buildPlane(L,mesh,box,Sd){
   // vidros verdadeiros, com reflexo mais forte de raspão
   {const m=tinge(Sd(0x0c1416,.04,.1,{transparent:true,depthWrite:false,envMapIntensity:1.3}),`if(vidros(P)>.004)discard;float fz=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);diffuseColor.a=.30+.6*fz;`),f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('void main()',VL.fn+'void main()')};parts.glass=add(casco(E,72,8),m)}
   // interior visto de fora: piso, painel, bancos e piloto
-  keep(add(box(.98,.04,2.4),dk,0,-.30,.3));keep(add(box(1.0,.62,.10),dk,0,.17,-.92));{const p=add(box(1.02,.05,.34),pn,0,.485,-.84);p.scale.x=.9;keep(p)}
+  keep(add(box(.90,.04,1.6),dk,0,-.30,-.05));keep(add(box(1.0,.62,.10),dk,0,.17,-.92));{const p=add(box(1.02,.05,.34),pn,0,.485,-.84);p.scale.x=.9;keep(p)}
   for(const [x,z] of [[-.25,.12],[.25,.12],[-.25,.92],[.25,.92]]){const a=keep(add(box(.42,.13,.44),est,x,-.10,z)),b=keep(add(casco([[-.05,.19,.26,-.26,0,.5,.5],[.0,.21,.29,-.28,0,.5,.5],[.06,.19,.26,-.26,0,.5,.5]],24,3),est,x,.20,z+.24));b.rotation.x=.16;keep(add(box(.2,.11,.06),est,x,.55,z+.30))}
   {const cam=Sd(0xc9d2da,.9),pel=Sd(0x8f5a3c,.7),t=keep(add(new T.SphereGeometry(.17,18,14),cam,-.25,.20,.17));t.scale.set(1.15,1.5,.75);const h=keep(add(new T.SphereGeometry(.098,20,16),pel,-.25,.60,.13));h.scale.set(.85,1.12,.98);const cb=keep(add(new T.SphereGeometry(.104,18,10,0,7,0,1.5),dk,-.25,.625,.142));cb.scale.set(.9,1.02,1);
     const ar=keep(add(new T.TorusGeometry(.115,.011,8,20,Math.PI),pn,-.25,.62,.13));ar.scale.y=1.08;for(const s of [-1,1]){const f=keep(add(new T.CylinderGeometry(.036,.036,.032,14),pn,-.25+s*.098,.60,.13));f.rotation.z=Math.PI/2;const b=keep(add(new T.CylinderGeometry(.035,.042,.36,10),cam,-.25+s*.19,.17,-.02));b.rotation.x=1.05}}
   // asa com ponta afilada, flaps e ailerons embutidos
-  const asaP=c=>tinge(Sd(0xd6d5d0,.28,0,{envMapIntensity:.5}),c+GL_CHAPA,{P0:1}),wm=asaP(`float d=5.02-X+(P.z+.1)*.10;C=mix(C,vec3(.55,.018,.012),dn(abs(d-.075)-.024));C=mix(C,vec3(.010,.030,.095),dn(d));
+  const asaP=c=>tinge(Sd(0xd6d5d0,.28,0,{envMapIntensity:.5}),c+GL_CHAPA,{P0:1}),wm=asaP(`float d=5.02-X+(P.z+.1)*.10;C=mix(C,${c2},dn(abs(d-.075)-.024));C=mix(C,${c1},dn(d));
     float l=tr(fract(X/.62)-.5,.0035)*.45;l=max(l,.7*tr(P.z+.33-.06*max(X-2.62,0.),.0025));l=max(l,.5*dn(length(vec2(X-1.15,P.z+.12))-.045)*step(1.05,P.y));C*=1.-.5*l;
     C*=mix(.86,1.,smoothstep(-.60,-.50,P.z-.07*max(X-2.62,0.)));`);
-  const W0=[[0,.985,-.60,1.62,.135,0],[2.62,1.045,-.60,1.62,.135,1.5],[5.12,1.105,-.42,1.13,.125,1.5]],F1=.74,vv=x=>x/5.42;
+  const W0=[[0,.985,-.60,1.62,.135,0],[2.62,1.045,-.60,1.62,.135,1.5],dg?[5.12,1.115,-.49,1.26,.125,1.6]:[5.12,1.105,-.42,1.13,.125,1.5]],F1=.74,vv=x=>x/5.42;
   const br0=Sd(0xd0cfca,.3,0,{envMapIntensity:.45});parts.wing=[];parts.fl=[];parts.ai=[];const lin=(x,f=1)=>{const r=estacao(W0,x);r[6]=f;r[7]=vv(x);return r};
   for(const s of [-1,1]){const R=[lin(0),lin(.60),lin(.601,F1),lin(1.6,F1),lin(2.62,F1),lin(3.8,F1),lin(4.90,F1),lin(4.901),lin(5.12)];for(const [a,k,t,dy] of [[.09,.965,.12,.004],[.17,.88,.105,.012],[.235,.72,.085,.022],[.275,.50,.06,.032],[.295,.24,.03,.04]]){const b=lin(5.12);b[0]+=a;b[1]+=dy;b[2]+=b[3]*(1-k)*.55;b[3]*=k;b[4]=t;b[7]=vv(5.12+a);R.push(b)}
     parts.wing.push(add(asa(R,s),wm));parts.fl.push(movel(lin(.605),lin(2.615),F1,s,wm,g0));parts.ai.push(movel(lin(2.63),lin(4.895),F1,s,wm,g0));
@@ -100,26 +100,26 @@ function buildPlane(L,mesh,box,Sd){
     add(asa([[.50,-.36,-.30,.17,.34,32,1],[2.50,.93,-.26,.15,.34,32,1]],s,0),br0);{const j=add(new T.SphereGeometry(.07,14,10),br0,s*2.5,.935,-.18);j.scale.set(1.5,.5,1.6)}
     add(asa([[.26,-.47,.33,.24,.22,-24,1],[.75,-.66,.38,.17,.22,-24,1],[1.24,-.85,.42,.12,.24,-20,1]],s,0),br0)}
   const roda=(x,y,z,r,l,p=g0)=>{const o=add(new T.TorusGeometry(r-l*.5,l*.5,14,30),pn,x,y,z,p);o.rotation.y=Math.PI/2;o.scale.z=1.05;const c=add(new T.CylinderGeometry(r*.56,r*.56,l*.72,22),met,x,y,z,p);c.rotation.z=Math.PI/2},pol=[[-.40,.012,.012,-.02,0],[-.36,.055,.07,-.055,0],[-.25,.095,.135,-.085,0],[-.08,.112,.165,-.09,.02],[.12,.10,.145,-.075,.03],[.34,.055,.095,-.01,.045],[.52,.010,.062,.045,.053]];
-  const po=tinge(Sd(0xd9d8d3,.24,0,{envMapIntensity:.55}),`C=mix(C,vec3(.010,.030,.095),dn(P.y-.02-P.z*.10));C=mix(C,vec3(.55,.018,.012),dn(abs(P.y-.045-P.z*.10)-.009));${GL_CHAPA}`);
-  for(const g of AVIOES.leve.gear){const n=g[0]==0,r=n?.185:.205;roda(g[0],g[1]+r+.065,-g[2],r,.12);const f=add(casco(pol,28,5),po,g[0],g[1]+r+.082,-g[2]);f.scale.set(n?.88:.95,.88,n?.86:.92)}
+  const po=tinge(Sd(0xd9d8d3,.24,0,{envMapIntensity:.55}),`C=mix(C,${c1},dn(P.y-.02-P.z*.10));C=mix(C,${c2},dn(abs(P.y-.045-P.z*.10)-.009));${GL_CHAPA}`);
+  for(const g of AVIOES.leve.gear){const n=g[0]==0,r=n?.185:.205;roda(g[0],g[1]+r+.065,-g[2],r,.12);if(dg&&!n)continue;const f=add(casco(pol,28,5),po,g[0],g[1]+r+.082,-g[2]);f.scale.set(n?.88:.95,.88,n?.86:.92)}
   {const p=add(new T.CylinderGeometry(.032,.032,.42,14),met,0,-.64,-1.20);p.rotation.x=.16;for(const s of [-1,1])add(box(.018,.24,.05),met,s*.088,-.82,-1.15);add(box(.19,.03,.06),met,0,-.70,-1.17);const e=add(new T.CylinderGeometry(.028,.028,.26,14),Sd(0x5a4e46,.5,.8),.16,-.56,-1.52);e.rotation.x=-.75}
   // cauda
-  const cm1=asaP(`float l=tr(fract(X/.42)-.5,.004)*.4;C*=1.-.5*l;`),cm2=asaP(`float d=P.y-1.62+(P.z-4.2)*.55;C=vec3(.010,.030,.095);C=mix(C,vec3(.68,.68,.66),dn(abs(d)-.085));C=mix(C,vec3(.55,.018,.012),dn(abs(d+.165)-.035));C*=1.-.35*tr(fract(P.y/.38)-.5,.005);`);
+  const cm1=asaP(`float l=tr(fract(X/.42)-.5,.004)*.4;C*=1.-.5*l;`),cm2=asaP(`float d=P.y-1.62+(P.z-4.2)*.55;C=${c1};C=mix(C,vec3(.68,.68,.66),dn(abs(d)-.085));C=mix(C,${c2},dn(abs(d+.165)-.035));C*=1.-.35*tr(fract(P.y/.38)-.5,.005);`);
   const H0=[[0,.33,3.80,1.02,.10,0],[1.62,.33,4.00,.68,.095,0]],V0=[[0,.28,2.35,2.42,.045,90],[0,.46,3.10,1.70,.065,90],[0,.66,3.55,1.29,.085,90],[0,1.80,4.24,.74,.085,90]],hl=(x,f=1)=>{const r=estacao(H0,x);r[6]=f;r[7]=x/1.75;return r},vl=(y,f=1)=>{const r=estacao(V0,y,1);r[6]=f;r[7]=(y-.28)/1.6;return r},ft=x=>(4.40-estacao(H0,x)[2])/estacao(H0,x)[3];
   parts.el=[];for(const s of [-1,1]){add(asa([hl(0,ft(0)),hl(1.54,ft(1.54)),hl(1.541),hl(1.62),(()=>{const r=hl(1.62);r[0]+=.08;r[2]+=.14;r[3]*=.62;r[4]=.06;return r})(),(()=>{const r=hl(1.62);r[0]+=.11;r[2]+=.28;r[3]*=.25;r[4]=.03;return r})()],s,0),cm1);const f=.59,a=hl(.05),b=hl(1.53);parts.el.push(movel(a,b,f,s,cm1,g0,0))}
   add(asa([V0[0].concat(1,0),vl(.46),vl(.66),vl(.661,.62),vl(1.70,.62),vl(1.701),vl(1.80),(()=>{const r=vl(1.80);r[1]+=.05;r[2]+=.10;r[3]*=.72;r[4]=.05;return r})(),(()=>{const r=vl(1.80);r[1]+=.075;r[2]+=.24;r[3]*=.3;r[4]=.03;return r})()],1,0),cm2);parts.ru=movel(vl(.662),vl(1.699),.62,1,cm2,g0,0,1);
   // hélice de duas pás torcidas, com cone pontudo
   parts.prop=new T.Group();parts.prop.position.set(0,-.01,-2.56);g0.add(parts.prop);const pa=Sd(0x2a2d30,.45,.3),pt=Sd(0xe6e6e2,.5);
-  for(const s of [0,1]){const pas=(r0,r1,m)=>{const R=[];for(let k=0;k<=8;k++){const r=r0+(r1-r0)*k/8,u=r/.96,w=.055+.075*Math.sin(Math.min(1,u*1.25)*2.1)-.055*Math.max(0,u-.88)/.12,a=.95-.62*u,e=.020*(1-.75*u),c=Math.cos(a),q=Math.sin(a),l=[];for(let i=0;i<=16;i++){const t=i/16*2*Math.PI,x=Math.cos(t)*w,y=Math.sin(t)*e;l.push([x*c-y*q,r,x*q+y*c,0,0])}R.push(l)}const o=add(malha(R,true),m,0,0,0,parts.prop);o.rotation.z=s*Math.PI};pas(.08,.87,pa);pas(.87,.96,pt)}
-  {const p=[];for(let i=0;i<=20;i++){const t=i/20;p.push(new T.Vector2(.165*Math.pow(t,.62)+1e-4,t*.36))}const g=new T.LatheGeometry(p,32);g.rotateX(Math.PI/2);add(g,Sd(0x0c1a3e,.2,.1,{envMapIntensity:.6}),0,0,-.26,parts.prop)}
+  const np=dg?3:2;for(let s=0;s<np;s++){const pas=(r0,r1,m)=>{const R=[];for(let k=0;k<=8;k++){const r=r0+(r1-r0)*k/8,u=r/.96,w=.055+.075*Math.sin(Math.min(1,u*1.25)*2.1)-.055*Math.max(0,u-.88)/.12,a=.95-.62*u,e=.020*(1-.75*u),c=Math.cos(a),q=Math.sin(a),l=[];for(let i=0;i<=16;i++){const t=i/16*2*Math.PI,x=Math.cos(t)*w,y=Math.sin(t)*e;l.push([x*c-y*q,r,x*q+y*c,0,0])}R.push(l)}const o=add(malha(R,true),m,0,0,0,parts.prop);o.rotation.z=s*2*Math.PI/np};pas(.08,.87,pa);pas(.87,.96,pt)}
+  {const p=[];for(let i=0;i<=20;i++){const t=i/20;p.push(new T.Vector2(.165*Math.pow(t,.62)+1e-4,t*.36))}const g=new T.LatheGeometry(p,32);g.rotateX(Math.PI/2);add(g,Sd(dg?0x24282c:0x0c1a3e,.2,.1,{envMapIntensity:.6}),0,0,-.26,parts.prop)}
   const dt=canvas(256,256,c=>{for(let i=0;i<360;i++){const a=i*D,k=.05+.13*Math.abs(Math.sin(a+.6))**4;c.strokeStyle=`rgba(24,25,28,${k})`;c.lineWidth=2.6;c.beginPath();c.moveTo(128+Math.cos(a)*24,128+Math.sin(a)*24);c.lineTo(128+Math.cos(a)*122,128+Math.sin(a)*122);c.stroke()}c.strokeStyle='rgba(235,235,230,.10)';c.lineWidth=7;c.beginPath();c.arc(128,128,121,0,7);c.stroke()});
   parts.disc=add(new T.CircleGeometry(.97,48),new T.MeshBasicMaterial({map:dt,transparent:true,opacity:.45,side:T.DoubleSide,depthWrite:false}),0,-.01,-2.55);
   // luzes, antenas e tubo de pitot
   luzinha(mesh,0xff2a1a,-5.36,1.13,-.10,.032,g0);luzinha(mesh,0x22e06a,5.36,1.13,-.10,.032,g0);parts.bcn=luzinha(mesh,0xff3a2a,0,1.90,4.62,.045,g0);
   for(const z of [.35,1.0]){const a=add(box(.012,.22,.07),bege,0,1.18,z);a.rotation.x=.3}{const p=add(new T.CylinderGeometry(.009,.009,.26,8),met,-2.9,.90,-.60);p.rotation.x=Math.PI/2}
-  buildCabin((c,r)=>patch(Sd(c,r??.75,0,{envMapIntensity:.55}),['#include <color_fragment>\n{vec3 q=abs(vWN);vec2 g=q.x>.6?vWP.zy:q.y>.6?vWP.xz:vWP.xy;diffuseColor.rgb*=.86+.28*texture2D(NT,g*2.6).a;}'],1),mesh,box,Sd);
+  if(!dg)buildCabin((c,r)=>patch(Sd(c,r??.75,0,{envMapIntensity:.55}),['#include <color_fragment>\n{vec3 q=abs(vWN);vec2 g=q.x>.6?vWP.zy:q.y>.6?vWP.xz:vWP.xy;diffuseColor.rgb*=.86+.28*texture2D(NT,g*2.6).a;}'],1),mesh,box,Sd);
   g0.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=o.receiveShadow=true});
-  guardarAviao('leve');
+  guardarAviao(k);
 }
 /* Troca de aeronave: guarda e repõe as peças móveis de cada modelo */
 const AVM={},PECAS=['body','cowl','glass','wing','fl','ai','el','ru','prop','disc','bcn','trem','fan'];

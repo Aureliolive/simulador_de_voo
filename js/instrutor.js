@@ -12,7 +12,7 @@ function tip(){
   if(S.gnd){if(g.td)return[S.thr>.1?'Potência a zero e mantenha o eixo':'Trave até parar']}
   if(AV.jato&&S.trem&&S.vs>2&&h>120&&mis!='pou')return['A subir. Recolha o trem'];
   if(mis=='dec')return[k<AV.vmin+6?'Baixe um pouco o nariz para ganhar velocidade':'Asas niveladas. Suba até '+AV.alvoT];
-  if(mis=='via'&&!VIA.f){const q=GATES.via[Math.min(gi,GATES.via.length-1)],a=wrap(Math.atan2(q[0]-S.p[0],-(q[2]-S.p[2]))-S.ps)/D;if(k<AV.vmin+6)return['Baixe um pouco o nariz para ganhar velocidade'];if(AV.jato&&S.flap&&h>900)return['Recolha os flaps'];return[(Math.abs(a)>12?`Vire à ${a<0?'esquerda':'direita'}, ${Math.round(Math.abs(a))}°`:'Siga a rota azul do radar e continue a subir')+(AV.jato&&h>400?'. Tecla T liga o piloto automático':'')]}
+  if(mis=='via'&&!VIA.f){const q=GATES.via[Math.min(gi,GATES.via.length-1)],a=wrap(Math.atan2(q[0]-S.p[0],-(q[2]-S.p[2]))-S.ps)/D;if(k<AV.vmin+6)return['Baixe um pouco o nariz para ganhar velocidade'];if(AV.jato&&S.flap&&h>900)return['Recolha os flaps'];return[(Math.abs(a)>12?`Vire à ${a<0?'esquerda':'direita'}, ${Math.round(Math.abs(a))}°`:'Siga a rota azul do radar e continue a subir')+(AV.ap&&h>(AV.jato?400:150)?'. Tecla T liga o piloto automático':'')]}
   if(mis=='cir'&&gi<7){
     const q=GATES.cir[gi],a=wrap(Math.atan2(q[0]-S.p[0],-(q[2]-S.p[2]))-S.ps)/D,dh=(q[1]-S.p[1])*FT;
     let s=Math.abs(a)>12?`Vire à ${a<0?'esquerda':'direita'}, ${Math.round(Math.abs(a))}°`:'Direto à porta vermelha';

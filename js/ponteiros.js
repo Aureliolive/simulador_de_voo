@@ -18,7 +18,7 @@ function faces(){
 }
 const A={ias:v=>(-150+clamp(v/AV.asi*140,0,145)*2.07)*D,vsi:v=>-Math.PI/2+clamp(v,-2100,2100)/2000*150*D};
 function panel(sempre){ // na cabine a hélice é chamada pelo próprio painel
-  if(sempre!==1&&(mode=='menu'||dig||cam!=1||lay&&lay.rel))return;if(!face)faces();const c=gx,d=GL.dpr;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,gc.width,gc.height);c.drawImage(face,0,0);c.scale(d,d);
+  if(sempre!==1&&(mode=='menu'||dig||cam!=1||lay&&(lay.rel||lay.cont)))return;if(!face)faces();const c=gx,d=GL.dpr;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,gc.width,gc.height);c.drawImage(face,0,0);c.scale(d,d);
   for(const g of GL){
     const r=g.r,fs=Math.max(13,r*.3);c.save();c.translate(g.x,g.y);c.textAlign='center';c.textBaseline='middle';
     const needle=a=>{c.save();c.rotate(a);c.fillStyle='#fff';c.beginPath();c.moveTo(-2.4,r*.12);c.lineTo(-1,-r+9);c.lineTo(1,-r+9);c.lineTo(2.4,r*.12);c.fill();c.restore();c.fillStyle='#c9d6d2';c.beginPath();c.arc(0,0,r*.09,0,7);c.fill()};

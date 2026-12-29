@@ -6,9 +6,10 @@ from playwright.sync_api import sync_playwright
 
 PAGINA = (pathlib.Path(__file__).resolve().parent.parent / "index.html").as_uri()
 LOCAL = next((k for k in ('ilha', 'rec') if k in sys.argv), 'for')
+AVIAO = next((k for k in ('digital',) if k in sys.argv), 'leve')
 PILOTO = """async () => {
   const lim = (v, a) => Math.max(-a, Math.min(a, v));
-  marca({ loc: 'LOCAL', avi: 'leve', mis: 'pou', win: 0, cli: 'lim', eme: 'nada' });
+  marca({ loc: 'LOCAL', avi: 'AVIAO', mis: 'pou', win: 0, cli: 'lim', eme: 'nada' });
   await new Promise(r => preparar_(r));
   document.querySelector('[name=win][value="0"]').checked = true;
   document.getElementById('start').click();
@@ -39,7 +40,7 @@ with sync_playwright() as p:
     if three:  # cópia local do three.min.js, para testar sem internet
         pag.route("**/three.min.js", lambda r: r.fulfill(path=three[0], content_type="text/javascript"))
     pag.goto(PAGINA)
-    r = pag.evaluate(PILOTO.replace('LOCAL', LOCAL))
+    r = pag.evaluate(PILOTO.replace('LOCAL', LOCAL).replace('AVIAO', AVIAO))
     nav.close()
 
 ok = r["mode"] == "end" and r["pista"] and r["toque"] and r["toque"]["vs"] < 400 and not erros

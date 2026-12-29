@@ -86,7 +86,7 @@ function buildScene(){
       #include <encodings_fragment>
       }`}));cl.frustumCulled=false;cl.renderOrder=5;parts.nuvens=cl;
   for(let i=0;i<10;i++){const s=new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false,fog:false,color:0xd8d8d4}));s.visible=false;s.life=0;sc.add(s);smoke.push(s)}
-  buildPlane(L,mesh,box,Sd);buildJato(L,mesh,box,Sd);buildClima();preparaSombras();usarAviao('leve');mudarHora('dia');
+  buildPlane(L,mesh,box,Sd);buildPlane(L,mesh,box,Sd,'digital');buildJato(L,mesh,box,Sd);buildClima();preparaSombras();usarAviao('leve');mudarHora('dia');
   Object.assign(F,{L,mesh,box,Sd});ferramentas();
 }
 let LEVE=matchMedia('(pointer:coarse)').matches;

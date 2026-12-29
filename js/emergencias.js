@@ -26,7 +26,8 @@ const MISSOES=[
   ['Motor falhando','O motor perde força na final de Fortaleza.',{loc:'for',avi:'leve',mis:'pou',win:0,hor:'dia',cli:'lim',eme:'motor'}],
   ['O trem não desce','Resolva o trem do jato antes de chegar à pista.',{loc:'rec',avi:'jato',mis:'pou',win:0,hor:'por',cli:'lim',eme:'trem'}],
   ['Noite de temporal','Jato, chuva forte, raios e pista molhada.',{loc:'for',avi:'jato',mis:'pou',win:1,hor:'noite',cli:'tem',eme:'nada'}],
-  ['Fortaleza a Recife','A viagem inteira: decolagem, rota e pouso.',{loc:'for',avi:'jato',mis:'via',win:1,hor:'por',cli:'lim',eme:'nada'}]
+  ['Fortaleza a Recife','A viagem inteira: decolagem, rota e pouso.',{loc:'for',avi:'jato',mis:'via',win:1,hor:'por',cli:'lim',eme:'nada'}],
+  ['Aula de instrumentos','Monomotor digital na neblina de Fortaleza: siga as agulhas do ILS.',{loc:'for',avi:'digital',mis:'pou',win:0,hor:'dia',cli:'neb',eme:'nada'}]
 ];
 let MISSAO=-1;const estrelas=p=>p==null?0:p>=90?3:p>=75?2:p>=55?1:0;
 const feitas=()=>store.get('missoes',{});

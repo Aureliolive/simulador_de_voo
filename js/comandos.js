@@ -27,7 +27,7 @@ addEventListener('keydown',e=>{
   if(mode!='fly'){if(e.code=='KeyP'&&mode=='pause')pause(false);if(mode=='replay'){if(e.code=='Escape'||e.code=='KeyR')sairReplay();return}if(mode=='rota')return;if(e.code=='Escape'&&!$('ana').hidden)anaClose();else if(e.code=='KeyR'&&(mode=='end'||mode=='pause')&&$('ana').hidden)fly();return}
   if(/^Arrow|Space|Tab/.test(e.code)&&e.code!='Tab')e.preventDefault();
   key[e.code]=true;if(e.repeat)return;
-  ({KeyF:()=>flap(1),KeyV:()=>flap(-1),KeyC:()=>nextCam(),KeyP:()=>pause(true),Escape:()=>pause(true),KeyR:()=>fly(),KeyM:()=>snd(),KeyI:()=>setDig(!dig),KeyG:()=>trem(),KeyT:()=>AV.jato&&apLiga(),KeyN:()=>avancar(),KeyB:()=>act('zoom'),KeyZ:()=>act('rm'),KeyX:()=>{rng=Math.min(2,rng+1)}})[e.code]?.();
+  ({KeyF:()=>flap(1),KeyV:()=>flap(-1),KeyC:()=>nextCam(),KeyP:()=>pause(true),Escape:()=>pause(true),KeyR:()=>fly(),KeyM:()=>snd(),KeyI:()=>setDig(!dig),KeyG:()=>trem(),KeyT:()=>AV.ap&&apLiga(),KeyN:()=>avancar(),KeyB:()=>act('zoom'),KeyZ:()=>act('rm'),KeyX:()=>{rng=Math.min(2,rng+1)}})[e.code]?.();
 });
 addEventListener('keyup',e=>{if(e.code=='Space'&&mode=='fly')e.preventDefault();key[e.code]=false});
 const drop=()=>{for(const k in key)key[k]=false;for(const k in held)held[k]=false;stick.on=false;look.on=false;PT.clear()};

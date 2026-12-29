@@ -76,7 +76,7 @@ function finish(){
 function crash(why){S.v=[0,0,0];S.P=S.Q=S.R=0;S.thr=0;ap.on=false;calaVoz();thud();show('Acidente',null,why,[])}
 function show(t,p,m,rows){
   mode='end';ap.on=false;if(game.tdT==null&&p==null)game.tdT=S.t;$('et').textContent=t;$('em').textContent=m;$('score').hidden=p==null;
-  if(p!=null){p=clamp(p,0,100);const b=store.get('best',{}),bk=({for:'F',rec:'R'}[LOC.k]||'')+(AV.jato?'J':'')+mis,old=b[bk];if(old==null||p>old){b[bk]=p;store.set('best',b)}
+  if(p!=null){p=clamp(p,0,100);const b=store.get('best',{}),bk=({for:'F',rec:'R'}[LOC.k]||'')+({jato:'J',digital:'D'}[AV.k]||'')+mis,old=b[bk];if(old==null||p>old){b[bk]=p;store.set('best',b)}
     $('score').innerHTML=`${p}<small> / 100${old!=null?`, recorde ${Math.max(old,p)}`:''}</small>`}
   {const m=MISSAO>=0,e=estrelas(p);$('est').hidden=!m;$('prox').hidden=true;if(m){if(p!=null){const f=feitas();if(!(f[MISSAO]>=p)){f[MISSAO]=p;store.set('missoes',f)}}$('est').innerHTML=`Missão ${MISSAO+1}: ${MISSOES[MISSAO][0]} <b>${'★'.repeat(e)}<i>${'★'.repeat(3-e)}</i></b>`;$('prox').hidden=!e||MISSAO>=MISSOES.length-1}}
   $('rever').hidden=GR.length<60;$('rever').textContent=mis=='dec'?'Rever a decolagem':p==null?'Rever o final':'Rever o pouso';$('anab').hidden=HI.length<8;$('rows').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');

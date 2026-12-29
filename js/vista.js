@@ -17,10 +17,10 @@ function draw(dt){
 
   if(mode=='menu'){const a=calm?.7:.7+performance.now()/22000;cp=[p[0]+Math.sin(a)*AV.menu[0],p[1]+AV.menu[1],p[2]+Math.cos(a)*AV.menu[0]];lk=[p[0],p[1]+(w<700?0:.6),p[2]]}
   else if(cam==1){
-    const as=w/h,k=as<.62?'tall':h<480&&as>1.3?'low':AV.jato?'jato':'helice',ds=(m,f)=>m/(2*Math.tan(f/2*D)*as);fov=k=='tall'?72:62;EYE[1]=k=='low'?.57:.63;EYE[0]=k=='wide'&&as>=1.5?-.2:0;
+    const as=w/h,k=as<.62?'tall':h<480&&as>1.3?'low':AV.jato?'jato':AV.vidro?'digital':'helice',ds=(m,f)=>m/(2*Math.tan(f/2*D)*as);fov=k=='tall'?72:62;EYE[1]=k=='low'?.57:.63;EYE[0]=k=='wide'&&as>=1.5?-.2:0;
     let di,yb,pt;
     if(LAY[k].g){const Q=LAY[k]; // panorâmica ao centro; em janelas estreitas ou em "Perto", lugar do comandante
-      const lado=perto||as<1.45;fov=lado?66:2*Math.atan(Q.olho.larg/2/Math.max(as,1.6))/D;const t=2*Math.tan(fov/2*D);di=lado?Math.max(.74,1.17/(t*as)):Math.max(1,Q.olho.larg/(t*as));{const x=Q.olho.dx||.115;EYE[0]=lado?-.41:-x;desvio=lado?0:x/di}EYE[1]=Q.olho.y;EYE[2]=Q.z+di;yb=Q.top-Q.H/1000;pt=fov/2-.3-Math.atan((EYE[1]-yb)/di)/D;dashFit(k,h/t/di*.001);openTop=false;parts.tetoJ.position.y=lado?.03:-.088;
+      const lado=perto||as<1.45;fov=lado?66:2*Math.atan(Q.olho.larg/2/Math.max(as,1.6))/D;const t=2*Math.tan(fov/2*D);di=lado?Math.max(.74,1.17/(t*as)):Math.max(1,Q.olho.larg/(t*as));{const x=Q.olho.dx??.115;EYE[0]=lado?-.41:-x;desvio=lado?0:x/di}EYE[1]=Q.olho.y;EYE[2]=Q.z+di;yb=Q.top-Q.H/1000;pt=fov/2-.3-Math.atan((EYE[1]-yb)/di)/D;dashFit(k,h/t/di*.001);openTop=false;parts.tetoJ.position.y=lado?.03:-.088;
     }else{
     di=Math.min(1.5,k=='tall'?ds(1.1,fov):k=='low'?ds(1.24,fov):Math.max(.845,ds(1.12,fov)));EYE[2]=di-.605;
     yb=.415-LAY[k].H/1000;pt=fov/2-.4-Math.atan((EYE[1]-yb)/di)/D;dashFit(k,h/(2*Math.tan(fov/2*D))/di*.001);openTop=di>.92&&Math.abs(look.x)<.35}

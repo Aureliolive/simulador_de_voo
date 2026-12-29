@@ -42,5 +42,5 @@ function buildCabin(L,mesh,box,Sd){
   cabSc.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
   // a cabine pequena vira um grupo; o painel com mostradores é partilhado com a do jato
   const P=parts.cabPeq=new T.Group(),fora=[parts.dash,parts.lev,cabL_,cabSun,cabSun.target];for(const o of [...cabSc.children])if(!fora.includes(o))P.add(o);cabSc.add(P);
-  parts.levP=parts.lev;parts.ykP=parts.yk;buildCabineJato(L,box,Sd);buildCabineHelice(L,box,Sd);parts.cabHel.visible=false;parts.levJ.visible=parts.cabGrande.visible=false;
+  parts.levP=parts.lev;parts.ykP=parts.yk;buildCabineJato(L,box,Sd);buildCabineHelice(L,box,Sd);buildCabineDigital(L,box,Sd);parts.cabDig.visible=false;parts.cabHel.visible=false;parts.levJ.visible=parts.cabGrande.visible=false;
 }
